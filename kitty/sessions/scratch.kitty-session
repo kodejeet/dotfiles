@@ -1,0 +1,3 @@
+# Scratch session: a single shell in the home directory
+cd ~
+launch --title "scratch"

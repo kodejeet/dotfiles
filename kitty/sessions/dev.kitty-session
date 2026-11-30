@@ -1,0 +1,5 @@
+# Development session: editor + shell
+layout splits
+cd ~/gh-projs
+launch --title "editor" nvim .
+launch --location=vsplit --bias 35 --title "shell"

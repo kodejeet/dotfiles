@@ -1,0 +1,19 @@
+add_newline = true
+
+format = '''
+[┌──](#565f89) $username$directory
+[└──](#565f89) $character'''
+
+[username]
+show_always = true
+format = '[\(](#c0caf5)[$user](#9ece6a)[\)](#c0caf5) '
+
+[directory]
+format = '[$path](#7aa2f7)'
+truncation_length = 10
+truncate_to_repo = false
+home_symbol = '~'
+
+[character]
+success_symbol = '[\$](#bb9af7)'
+error_symbol = '[\$](#f7768e)'

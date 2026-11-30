@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Kitty theme picker / switcher.
+#   kitty-themes                  -> interactive picker
+#   kitty-themes "Nord"           -> switch directly
+#   kitty-themes --dump-theme X   -> print a theme without applying it
+set -euo pipefail
+
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/kitty/kitty-themes.zip"
+args=(+kitten themes --config-file-name themes.conf)
+
+# Use the cached theme list when available so opening the picker is instant
+# and works offline. Fall back to the kitten's normal refresh if missing.
+if [[ -f "$cache" ]]; then
+    args+=(--cache-age -1)
+fi
+
+exec kitty "${args[@]}" "$@"

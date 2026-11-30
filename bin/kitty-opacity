@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Toggle or set kitty background opacity for the active OS window.
+# Requires dynamic_background_opacity yes in kitty.conf.
+set -euo pipefail
+
+case "${1:-toggle}" in
+    toggle) exec kitten @ set-background-opacity --toggle 0.9 ;;
+    on)     exec kitten @ set-background-opacity 0.9 ;;
+    off)    exec kitten @ set-background-opacity 1 ;;
+    *)
+        printf 'usage: %s [toggle|on|off]\n' "${0##*/}" >&2
+        exit 2
+        ;;
+esac

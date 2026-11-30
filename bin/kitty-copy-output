@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Open the last command output in a clean Neovim overlay.
+# Select with V/v/Ctrl-v, yank with y (goes to the system clipboard), quit with q.
+set -euo pipefail
+
+tmp="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/kitty-last-output.$$.txt"
+trap 'rm -f "$tmp"' EXIT
+
+# Prefer the actual last command output; fall back to the last non-empty one.
+kitten @ get-text --extent last_cmd_output >"$tmp" 2>/dev/null || true
+if [[ ! -s "$tmp" ]]; then
+    kitten @ get-text --extent last_non_empty_output >"$tmp" 2>/dev/null || true
+fi
+if [[ ! -s "$tmp" ]]; then
+    exit 0
+fi
+
+kitten @ launch --type=overlay --wait-for-child-to-exit \
+    --title "Last output - V select, y yank, q quit" \
+    nvim --clean \
+        --cmd 'set clipboard=unnamedplus' \
+        --cmd 'set background=dark' \
+        --cmd 'set number relativenumber cursorline' \
+        --cmd 'set noswapfile' \
+        -c 'silent file Last command output' \
+        -c 'nnoremap q :qa!<CR>' \
+        "$tmp"
