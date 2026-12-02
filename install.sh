@@ -94,6 +94,12 @@ if [ ! -e "$HOME/.config/emacs/local.el" ]; then
   say "created ~/.config/emacs/local.el (edit your name and email)"
 fi
 
+echo "==> neovim"
+link "$REPO/nvim" "$HOME/.config/nvim"
+
+echo "==> vim"
+link "$REPO/vim/vimrc" "$HOME/.vimrc"
+
 echo "==> starship"
 link "$REPO/starship/starship.toml" "$HOME/.config/starship.toml"
 

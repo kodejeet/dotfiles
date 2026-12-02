@@ -1,3 +1,8 @@
+-- Cache compiled Lua modules for a faster cold start (Neovim 0.9+).
+if vim.loader and vim.loader.enable then
+  pcall(vim.loader.enable)
+end
+
 -- bootstrap lazy.nvim, LazyVim and your plugins
 require("config.lazy")
 
@@ -58,4 +63,9 @@ vim.api.nvim_create_autocmd("BufDelete", {
       autosave_timers[ev.buf] = nil
     end
   end,
+})
+
+-- Exit terminal mode using Esc
+vim.keymap.set("t", "<Esc>", [[<C-\><C-n>]], {
+  desc = "Exit terminal mode"
 })

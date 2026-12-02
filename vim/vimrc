@@ -1,0 +1,147 @@
+" ============================================================================
+" vimrc — classic Vim, kept small and quick
+" ============================================================================
+" Vim 9.1 has no +lua, so this is vimscript + vim-plug. Neovim has its own
+" config (dotfiles/nvim) with Lua and LazyVim. Plugins are lazily loaded so
+" the first frame is not held hostage by NERDTree or fzf.
+
+set nocompatible
+filetype plugin indent on
+syntax enable
+
+" ---------------------------------------------------------------------------
+" vim-plug (bootstraps itself on first launch)
+" ---------------------------------------------------------------------------
+let s:plug = expand('~/.vim/autoload/plug.vim')
+if empty(glob(s:plug))
+  silent! execute '!curl -fLo ' . s:plug . ' --create-dirs https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim'
+  autocmd VimEnter * PlugInstall --sync | source $MYVIMRC
+endif
+
+call plug#begin('~/.vim/plugged')
+
+Plug 'morhetz/gruvbox'
+Plug 'vim-airline/vim-airline'
+Plug 'vim-airline/vim-airline-themes'
+Plug 'tpope/vim-commentary'
+Plug 'tpope/vim-surround'
+Plug 'tpope/vim-fugitive', { 'on': ['Git', 'Gdiffsplit', 'Gwrite', 'Gread', 'Ggrep', 'Glog', 'Git blame'] }
+Plug 'airblade/vim-gitgutter'
+Plug 'preservim/nerdtree', { 'on': ['NERDTreeToggle', 'NERDTreeFind'] }
+Plug 'junegunn/fzf', { 'on': ['Files', 'GFiles', 'Rg', 'Buffers', 'BLines', 'Colors'] }
+Plug 'junegunn/fzf.vim', { 'on': ['Files', 'GFiles', 'Rg', 'Buffers', 'BLines', 'Colors'] }
+
+call plug#end()
+
+" ---------------------------------------------------------------------------
+" Look
+" ---------------------------------------------------------------------------
+set termguicolors
+set background=dark
+let g:gruvbox_contrast_dark = 'medium'
+let g:gruvbox_italic = 1
+silent! colorscheme gruvbox
+
+" ---------------------------------------------------------------------------
+" Basics
+" ---------------------------------------------------------------------------
+set number relativenumber
+set cursorline
+set scrolloff=8 sidescrolloff=8
+set signcolumn=yes
+set nowrap
+set splitright splitbelow
+set hidden
+set mouse=a
+set clipboard=unnamedplus
+set updatetime=300
+set timeoutlen=400 ttimeoutlen=10
+set laststatus=2
+set showcmd
+set wildmenu
+set wildmode=longest:full,full
+set completeopt=menuone,noinsert,noselect
+set shortmess+=c
+set ttyfast
+set lazyredraw
+set noswapfile
+set nobackup
+set nowritebackup
+set undofile
+set expandtab shiftwidth=4 softtabstop=4 tabstop=4
+set autoindent
+set ignorecase smartcase
+set incsearch hlsearch
+
+" ---------------------------------------------------------------------------
+" Persistence directories (undo survives restarts)
+" ---------------------------------------------------------------------------
+for s:dir in ['~/.vim/undo', '~/.vim/backup', '~/.vim/swap']
+  if !isdirectory(expand(s:dir))
+    call mkdir(expand(s:dir), 'p')
+  endif
+endfor
+let &undodir = expand('~/.vim/undo//')
+let &backupdir = expand('~/.vim/backup//')
+let &directory = expand('~/.vim/swap//')
+
+" ---------------------------------------------------------------------------
+" Keys
+" ---------------------------------------------------------------------------
+let mapleader = " "
+
+nnoremap <leader>w :w<CR>
+nnoremap <leader>q :q<CR>
+nnoremap <leader>x :x<CR>
+nnoremap <silent> <Esc> :nohlsearch<CR>
+nnoremap <silent> <leader>e :NERDTreeToggle<CR>
+nnoremap <silent> <leader>E :NERDTreeFind<CR>
+nnoremap <silent> <leader>ff :Files<CR>
+nnoremap <silent> <leader>fg :Rg<CR>
+nnoremap <silent> <leader>fb :Buffers<CR>
+nnoremap <silent> <leader>gs :Git<CR>
+nnoremap <silent> <leader>gd :Gdiffsplit<CR>
+nnoremap <silent> <leader>gb :Git blame<CR>
+
+" Move between windows without the C-w prefix.
+nnoremap <C-h> <C-w>h
+nnoremap <C-j> <C-w>j
+nnoremap <C-k> <C-w>k
+nnoremap <C-l> <C-w>l
+
+" Move selected lines and keep the selection.
+vnoremap J :m '>+1<CR>gv=gv
+vnoremap K :m '<-2<CR>gv=gv
+
+" ---------------------------------------------------------------------------
+" NERDTree — the left-hand explorer
+" ---------------------------------------------------------------------------
+let g:NERDTreeShowHidden = 1
+let g:NERDTreeQuitOnOpen = 1
+let g:NERDTreeMinimalUI = 1
+let g:NERDTreeWinSize = 32
+autocmd BufEnter * if winnr('$') == 1 && exists('b:NERDTree') && b:NERDTree.isTabTree() | quit | endif
+
+" netrw fallback if NERDTree is not installed yet
+let g:netrw_banner = 0
+let g:netrw_liststyle = 3
+let g:netrw_winsize = 30
+
+" ---------------------------------------------------------------------------
+" Airline / fzf
+" ---------------------------------------------------------------------------
+let g:airline_powerline_fonts = 1
+let g:airline_theme = 'gruvbox'
+let g:airline#extensions#tabline#enabled = 1
+
+let g:fzf_layout = { 'down': '~35%' }
+
+" ---------------------------------------------------------------------------
+" Filetypes
+" ---------------------------------------------------------------------------
+augroup vimrc_filetypes
+  autocmd!
+  autocmd FileType python setlocal shiftwidth=4 softtabstop=4 expandtab
+  autocmd FileType javascript,typescript,json,yaml,html,css setlocal shiftwidth=2 softtabstop=2
+  autocmd FileType make setlocal noexpandtab
+augroup END

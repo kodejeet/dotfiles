@@ -57,9 +57,9 @@ resizing (`H/J/K/L`), vi copy-mode, and a Tokyo Night status bar. Reload with
 
 ## Kitty, Ghostty, Starship and helper scripts
 
-This repo also tracks my kitty, ghostty, emacs, shell, git, ssh, tmux and
-starship configuration plus a few small helpers. `./install.sh` links them all
-(see above); the manual equivalent is:
+This repo also tracks my kitty, ghostty, emacs, neovim, vim, shell, git, ssh,
+tmux and starship configuration plus a few small helpers. `./install.sh` links
+them all (see above); the manual equivalent is:
 
 ```sh
 mkdir -p ~/.config/kitty ~/.config/ghostty ~/.config ~/.local/bin
@@ -149,6 +149,29 @@ terminal position) only apply to new windows.
   `systemctl --user unmask app-com.mitchellh.ghostty.service`.
 - Notifications fire only for commands that run longer than 10s in an
   unfocused window.
+
+## Neovim
+
+`nvim/` → `~/.config/nvim`: a LazyVim setup (colorschemes, formatting,
+markdown, snippets, smear-cursor, autosave) with a left-hand file explorer from
+Snacks — no extra plugins. Warm startup is ~35-40 ms:
+
+```sh
+nvim --startuptime /tmp/nvim.log +qa && tail -1 /tmp/nvim.log
+```
+
+Speed comes from `vim.loader.enable()`, `VeryLazy` for cosmetic plugins, and
+lazy.nvim's disabled runtime plugins. `<leader>e` opens the explorer at the
+project root, `<leader>E` at the cwd. `:Lazy` inspects plugins; every module
+under `lua/plugins/` is loaded automatically.
+
+## Vim
+
+`vim/vimrc` → `~/.vimrc`: classic Vim 9.1 (no `+lua`), vimscript + vim-plug.
+Gruvbox + airline, NERDTree on `<leader>e`, fzf on `<leader>ff` / `<leader>fg`,
+fugitive, gitgutter, commentary, surround. NERDTree/fzf/fugitive are loaded on
+first use, so startup stays well under 200 ms. Plugins install on first launch
+(`vim-plug` bootstraps itself).
 
 ## Emacs
 
