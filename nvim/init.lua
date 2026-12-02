@@ -1,8 +1,3 @@
--- Cache compiled Lua modules for a faster cold start (Neovim 0.9+).
-if vim.loader and vim.loader.enable then
-  pcall(vim.loader.enable)
-end
-
 -- bootstrap lazy.nvim, LazyVim and your plugins
 require("config.lazy")
 

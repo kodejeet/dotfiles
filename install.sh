@@ -94,11 +94,14 @@ if [ ! -e "$HOME/.config/emacs/local.el" ]; then
   say "created ~/.config/emacs/local.el (edit your name and email)"
 fi
 
-echo "==> neovim"
-link "$REPO/nvim" "$HOME/.config/nvim"
-
 echo "==> vim"
 link "$REPO/vim/vimrc" "$HOME/.vimrc"
+
+# Neovim is intentionally NOT linked: ~/.config/nvim is its own git repo and is
+# kept live. The experimental LazyVim config lives in nvim-test/ and is linked
+# separately; try it with: NVIM_APPNAME=nvim-test nvim
+echo "==> neovim (experimental)"
+link "$REPO/nvim-test" "$HOME/.config/nvim-test"
 
 echo "==> starship"
 link "$REPO/starship/starship.toml" "$HOME/.config/starship.toml"

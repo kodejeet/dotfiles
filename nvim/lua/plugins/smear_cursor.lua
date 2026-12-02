@@ -1,6 +1,5 @@
 return {
   "sphamba/smear-cursor.nvim",
-  event = "VeryLazy", -- cosmetic: never delay the first frame
 
   opts = {
     smear_between_buffers = true,

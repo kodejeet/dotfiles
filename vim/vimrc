@@ -1,16 +1,29 @@
 " ============================================================================
-" vimrc — classic Vim, kept small and quick
+" vimrc — fast, self-contained, no statusline plugin
 " ============================================================================
-" Vim 9.1 has no +lua, so this is vimscript + vim-plug. Neovim has its own
-" config (dotfiles/nvim) with Lua and LazyVim. Plugins are lazily loaded so
-" the first frame is not held hostage by NERDTree or fzf.
+" Classic Vim 9.1 (no +lua). UI is native vimscript: custom statusline,
+" tabline (doubles as a top "winbar"), gutter, command area and mode colours.
+" Vim has no 'winbar'/'statuscolumn' options (those are Neovim-only), so the
+" tabline and signcolumn are used for the same jobs.
+"
+" Plugins are loaded on demand. Reload this file with <leader>r.
 
 set nocompatible
+
+" ---------------------------------------------------------------------------
+" Look (set before syntax/colorscheme so they load once, not twice)
+" ---------------------------------------------------------------------------
+set termguicolors
+set background=dark
+set title
+let g:gruvbox_contrast_dark = 'medium'
+let g:gruvbox_italic = 1
+
 filetype plugin indent on
 syntax enable
 
 " ---------------------------------------------------------------------------
-" vim-plug (bootstraps itself on first launch)
+" vim-plug (bootstraps itself)
 " ---------------------------------------------------------------------------
 let s:plug = expand('~/.vim/autoload/plug.vim')
 if empty(glob(s:plug))
@@ -19,81 +32,325 @@ if empty(glob(s:plug))
 endif
 
 call plug#begin('~/.vim/plugged')
-
 Plug 'morhetz/gruvbox'
-Plug 'vim-airline/vim-airline'
-Plug 'vim-airline/vim-airline-themes'
 Plug 'tpope/vim-commentary'
 Plug 'tpope/vim-surround'
-Plug 'tpope/vim-fugitive', { 'on': ['Git', 'Gdiffsplit', 'Gwrite', 'Gread', 'Ggrep', 'Glog', 'Git blame'] }
 Plug 'airblade/vim-gitgutter'
+Plug 'tpope/vim-fugitive', { 'on': ['Git', 'Gdiffsplit', 'Gwrite', 'Gread', 'Ggrep', 'Glog'] }
 Plug 'preservim/nerdtree', { 'on': ['NERDTreeToggle', 'NERDTreeFind'] }
 Plug 'junegunn/fzf', { 'on': ['Files', 'GFiles', 'Rg', 'Buffers', 'BLines', 'Colors'] }
 Plug 'junegunn/fzf.vim', { 'on': ['Files', 'GFiles', 'Rg', 'Buffers', 'BLines', 'Colors'] }
-
 call plug#end()
 
 " ---------------------------------------------------------------------------
-" Look
+" Core behaviour
 " ---------------------------------------------------------------------------
-set termguicolors
-set background=dark
-let g:gruvbox_contrast_dark = 'medium'
-let g:gruvbox_italic = 1
-silent! colorscheme gruvbox
-
-" ---------------------------------------------------------------------------
-" Basics
-" ---------------------------------------------------------------------------
-set number relativenumber
-set cursorline
-set scrolloff=8 sidescrolloff=8
-set signcolumn=yes
-set nowrap
-set splitright splitbelow
 set hidden
+set confirm
 set mouse=a
+set mousemodel=popup
 set clipboard=unnamedplus
-set updatetime=300
+set backspace=indent,eol,start
+set whichwrap=b,s,<,>,[,]
+set updatetime=250
 set timeoutlen=400 ttimeoutlen=10
-set laststatus=2
-set showcmd
-set wildmenu
-set wildmode=longest:full,full
-set completeopt=menuone,noinsert,noselect
-set shortmess+=c
-set ttyfast
-set lazyredraw
-set noswapfile
+set history=1000
+set undofile
 set nobackup
 set nowritebackup
-set undofile
-set expandtab shiftwidth=4 softtabstop=4 tabstop=4
-set autoindent
-set ignorecase smartcase
-set incsearch hlsearch
+set noswapfile
+set autoread
+set autowriteall
+set nrformats+=alpha
+set path+=**
+set wildignorecase
 
 " ---------------------------------------------------------------------------
-" Persistence directories (undo survives restarts)
+" Speed / display
 " ---------------------------------------------------------------------------
-for s:dir in ['~/.vim/undo', '~/.vim/backup', '~/.vim/swap']
-  if !isdirectory(expand(s:dir))
-    call mkdir(expand(s:dir), 'p')
+set ttyfast
+set lazyredraw
+set shortmess=filnxtToOFIc
+set noshowmode
+set showcmd
+set cmdheight=1
+set laststatus=2
+set showtabline=2
+set ruler
+set number
+set relativenumber
+set numberwidth=4
+set signcolumn=yes
+set cursorline
+set cursorlineopt=both
+set scrolloff=8
+set sidescrolloff=8
+set smoothscroll
+set splitright
+set splitbelow
+set splitkeep=screen
+set equalalways
+set nowrap
+set linebreak
+set breakindent
+set showbreak=↪\ 
+set colorcolumn=80
+set list
+set listchars=tab:»·,trail:·,nbsp:·,extends:›,precedes:‹
+set fillchars=vert:│,fold:·,eob:\ 
+set virtualedit=block
+set selection=inclusive
+set nofoldenable
+set foldmethod=indent
+set foldlevelstart=99
+set completeopt=menuone,noinsert,noselect,popup
+set pumheight=12
+set pumwidth=30
+set pummaxwidth=70
+set pumborder=double,margin,shadow
+set wildmenu
+set wildmode=longest:full,full
+set wildoptions=pum,fuzzy
+set wildignore=*.o,*.obj,*.pyc,*.class,*.swp,node_modules/**,.git/**
+set messagesopt=hit-enter,history:500
+set showcmdloc=statusline
+set belloff=all
+
+" ---------------------------------------------------------------------------
+" Indentation
+" ---------------------------------------------------------------------------
+set expandtab
+set shiftwidth=4
+set softtabstop=4
+set tabstop=4
+set autoindent
+set smartindent
+set shiftround
+set joinspaces
+
+" ---------------------------------------------------------------------------
+" Search
+" ---------------------------------------------------------------------------
+set incsearch
+set hlsearch
+set ignorecase
+set smartcase
+set wrapscan
+
+" ---------------------------------------------------------------------------
+" Highlights (gruvbox base + our UI groups)
+" ---------------------------------------------------------------------------
+silent! colorscheme gruvbox
+
+function! s:Hi() abort
+  highlight! StatusMode  guifg=#1d2021 guibg=#83a598 gui=bold
+  highlight! StatusFile  guifg=#ebdbb2 guibg=#3c3836 gui=bold
+  highlight! StatusGit   guifg=#b8bb26 guibg=#3c3836
+  highlight! StatusInfo  guifg=#a89984 guibg=#3c3836
+  highlight! StatusLine  guifg=#ebdbb2 guibg=#3c3836 gui=NONE
+  highlight! StatusLineNC guifg=#928374 guibg=#282828 gui=NONE
+  highlight! TopPath     guifg=#ebdbb2 guibg=#282828 gui=bold
+  highlight! TopSep      guifg=#928374 guibg=#282828
+  highlight! TopBuf      guifg=#928374 guibg=#282828
+  highlight! TopBufSel   guifg=#1d2021 guibg=#83a598 gui=bold
+  highlight! TabLine     guifg=#928374 guibg=#282828 gui=NONE
+  highlight! TabLineSel  guifg=#1d2021 guibg=#83a598 gui=bold
+  highlight! TabLineFill guibg=#282828
+  highlight! LineNr        guifg=#665c54 guibg=#282828
+  highlight! CursorLineNr  guifg=#fabd2f guibg=#32302f gui=bold
+  highlight! SignColumn    guibg=#282828
+  highlight! CursorLineSign guibg=#32302f
+  highlight! FoldColumn    guifg=#665c54 guibg=#282828
+  highlight! ColorColumn   guibg=#32302f
+  highlight! VertSplit     guifg=#3c3836 guibg=#282828
+  highlight! Pmenu         guifg=#ebdbb2 guibg=#3c3836
+  highlight! PmenuSel      guifg=#1d2021 guibg=#83a598 gui=bold
+  highlight! PmenuBorder   guifg=#504945 guibg=#3c3836
+  highlight! PmenuShadow   guibg=#1d2021
+  highlight! NormalNC      guifg=#a89984 guibg=#1d2021
+  highlight! YankFlash     guibg=#504945
+  highlight! Search        guifg=#1d2021 guibg=#fabd2f
+  highlight! IncSearch     guifg=#1d2021 guibg=#fe8019 gui=bold
+  highlight! MatchParen    guifg=#fe8019 guibg=#3c3836 gui=bold
+endfunction
+
+augroup dot_hi
+  autocmd!
+  autocmd ColorScheme * call <SID>Hi()
+augroup END
+call s:Hi()
+
+" ---------------------------------------------------------------------------
+" Mode-aware statusline colours
+" ---------------------------------------------------------------------------
+function! DotModeName() abort
+  let l:m = mode(1)
+  if l:m ==# 'n'                       | return 'NORMAL'
+  elseif l:m ==# 'i'                   | return 'INSERT'
+  elseif l:m ==# 'R'                   | return 'REPLACE'
+  elseif l:m ==# 'v' || l:m ==# 'V' || l:m ==# "\<C-v>" | return 'VISUAL'
+  elseif l:m ==# 's' || l:m ==# 'S' || l:m ==# "\<C-s>" | return 'SELECT'
+  elseif l:m ==# 'c'                   | return 'COMMAND'
+  elseif l:m ==# 't'                   | return 'TERMINAL'
+  elseif l:m ==# '!'                   | return 'SHELL'
   endif
-endfor
-let &undodir = expand('~/.vim/undo//')
-let &backupdir = expand('~/.vim/backup//')
-let &directory = expand('~/.vim/swap//')
+  return toupper(l:m)
+endfunction
+
+function! s:ModeHi() abort
+  let l:m = mode(1)
+  if l:m =~# '^i'
+    let l:bg = '#b8bb26'
+  elseif l:m =~# '^R'
+    let l:bg = '#fb4934'
+  elseif l:m =~# '^[vV\x16sS]'
+    let l:bg = '#d3869b'
+  elseif l:m =~# '^c'
+    let l:bg = '#fabd2f'
+  elseif l:m =~# '^t'
+    let l:bg = '#8ec07c'
+  else
+    let l:bg = '#83a598'
+  endif
+  execute 'highlight! StatusMode guifg=#1d2021 guibg=' . l:bg . ' gui=bold'
+  redrawstatus
+endfunction
+
+if exists('##ModeChanged')
+  autocmd ModeChanged *:* call <SID>ModeHi()
+endif
+
+" ---------------------------------------------------------------------------
+" Git branch (cached per buffer, no subprocess)
+" ---------------------------------------------------------------------------
+function! DotGitBranch() abort
+  if exists('b:dot_gitbranch') | return b:dot_gitbranch | endif
+  return ''
+endfunction
+
+function! s:RefreshGit() abort
+  unlet! b:dot_gitbranch
+  if !empty(&buftype) | return | endif
+  let l:git = finddir('.git', expand('%:p:h') . ';')
+  if empty(l:git) | return | endif
+  let l:head = l:git . '/HEAD'
+  if !filereadable(l:head) | return | endif
+  let l:line = get(readfile(l:head), 0, '')
+  let b:dot_gitbranch = l:line =~# '^ref: '
+        \ ? substitute(l:line, '^ref: refs/heads/', '', '')
+        \ : 'detached'
+endfunction
+
+augroup dot_git
+  autocmd!
+  autocmd BufEnter,BufWritePost * call <SID>RefreshGit()
+augroup END
+
+" ---------------------------------------------------------------------------
+" Statusline (bottom)
+" ---------------------------------------------------------------------------
+let &statusline =
+      \ '%#StatusMode# %{DotModeName()} ' .
+      \ '%#StatusFile# %f %m%r%h%w' .
+      \ '%#StatusGit# %{DotGitBranch()}' .
+      \ '%=' .
+      \ '%#StatusInfo# %{&filetype ==# "" ? "text" : &filetype}' .
+      \ ' %{&fileencoding ==# "" ? &encoding : &fileencoding}' .
+      \ ' %{&fileformat}' .
+      \ ' %l:%v' .
+      \ ' %P '
+
+" ---------------------------------------------------------------------------
+" Tabline: current path on the left (winbar-ish), buffers, then filetype/git
+" ---------------------------------------------------------------------------
+function! DotTabLine() abort
+  let l:path = expand('%')
+  if &filetype ==# 'nerdtree' && exists('b:NERDTree') && !empty(b:NERDTree.root)
+    " The tree buffer is unnamed; show the directory it is rooted at.
+    let l:path = b:NERDTree.root.path.str()
+  endif
+  let l:path = empty(l:path) ? '[No Name]' : fnamemodify(l:path, ':~:.')
+  let l:s = '%#TopPath# ' . substitute(l:path, '%', '%%', 'g') . (&modified ? ' ●' : '') . ' '
+  let l:s .= '%#TopSep#%='
+  for l:info in getbufinfo({ 'buflisted': 1 })
+    let l:nr = l:info.bufnr
+    let l:name = fnamemodify(l:info.name, ':t')
+    if empty(l:name) | let l:name = '[' . l:nr . ']' | endif
+    let l:name = substitute(l:name, '%', '%%', 'g')
+    let l:s .= (l:nr == bufnr('%') ? '%#TopBufSel#' : '%#TopBuf#')
+    let l:s .= ' ' . l:name
+    let l:s .= l:info.changed ? ' ● ' : ' '
+  endfor
+  let l:s .= '%#TopSep# '
+  let l:s .= ' %{&filetype ==# "" ? "text" : &filetype} '
+  if exists('b:dot_gitbranch') && !empty(b:dot_gitbranch)
+    let l:s .= ' ' . b:dot_gitbranch . ' '
+  endif
+  return l:s
+endfunction
+
+let &tabline = '%!DotTabLine()'
+
+" ---------------------------------------------------------------------------
+" Yank flash
+" ---------------------------------------------------------------------------
+if exists('*matchaddpos') && exists('*timer_start')
+  function! s:YankFlash() abort
+    if !exists('g:dot_yank_ids') | let g:dot_yank_ids = [] | endif
+    for l:id in g:dot_yank_ids
+      silent! call matchdelete(l:id)
+    endfor
+    let g:dot_yank_ids = []
+    let l:len = max([1, col("']") - col("'[") + 1])
+    silent! call add(g:dot_yank_ids, matchaddpos('YankFlash', [[line("'["), col("'["), l:len]]))
+    call timer_start(160, {-> map(g:dot_yank_ids, 'matchdelete(v:val)')})
+  endfunction
+  augroup dot_yank
+    autocmd!
+    autocmd TextYankPost * call <SID>YankFlash()
+  augroup END
+endif
+
+" ---------------------------------------------------------------------------
+" Dim inactive windows (uses 'wincolor', Vim-only)
+" ---------------------------------------------------------------------------
+if exists('+wincolor')
+  augroup dot_dim
+    autocmd!
+    autocmd WinEnter * setlocal wincolor=
+    autocmd WinLeave * setlocal wincolor=NormalNC
+  augroup END
+endif
 
 " ---------------------------------------------------------------------------
 " Keys
 " ---------------------------------------------------------------------------
 let mapleader = " "
+let maplocalleader = ","
 
 nnoremap <leader>w :w<CR>
 nnoremap <leader>q :q<CR>
 nnoremap <leader>x :x<CR>
-nnoremap <silent> <Esc> :nohlsearch<CR>
+nnoremap <leader>r :source $MYVIMRC<CR>:echo "vimrc reloaded"<CR>
+nnoremap <silent> <Esc> :nohlsearch<CR><Esc>
+
+" Buffers
+nnoremap <silent> <leader>bn :bnext<CR>
+nnoremap <silent> <leader>bp :bprevious<CR>
+nnoremap <silent> <leader>bd :bdelete<CR>
+nnoremap <silent> <leader>bl :Buffers<CR>
+
+" Windows and tabs
+nnoremap <silent> <leader>sv :vsplit<CR>
+nnoremap <silent> <leader>sh :split<CR>
+nnoremap <silent> <leader>tn :tabnew<CR>
+nnoremap <silent> <leader>tc :tabclose<CR>
+nnoremap <C-h> <C-w>h
+nnoremap <C-j> <C-w>j
+nnoremap <C-k> <C-w>k
+nnoremap <C-l> <C-w>l
+
+" Explorer / search / git
 nnoremap <silent> <leader>e :NERDTreeToggle<CR>
 nnoremap <silent> <leader>E :NERDTreeFind<CR>
 nnoremap <silent> <leader>ff :Files<CR>
@@ -102,46 +359,62 @@ nnoremap <silent> <leader>fb :Buffers<CR>
 nnoremap <silent> <leader>gs :Git<CR>
 nnoremap <silent> <leader>gd :Gdiffsplit<CR>
 nnoremap <silent> <leader>gb :Git blame<CR>
+nnoremap <silent> <leader>t :terminal<CR>
 
-" Move between windows without the C-w prefix.
-nnoremap <C-h> <C-w>h
-nnoremap <C-j> <C-w>j
-nnoremap <C-k> <C-w>k
-nnoremap <C-l> <C-w>l
+" Editing
+nnoremap Y y$
+nnoremap n nzzzv
+nnoremap N Nzzzv
+nnoremap J mzJ`z
+xnoremap < <gv
+xnoremap > >gv
+xnoremap J :m '>+1<CR>gv=gv
+xnoremap K :m '<-2<CR>gv=gv
 
-" Move selected lines and keep the selection.
-vnoremap J :m '>+1<CR>gv=gv
-vnoremap K :m '<-2<CR>gv=gv
+" Terminal mode
+tnoremap <Esc> <C-\><C-n>
+tnoremap <C-h> <C-\><C-n><C-w>h
+tnoremap <C-j> <C-\><C-n><C-w>j
+tnoremap <C-k> <C-\><C-n><C-w>k
+tnoremap <C-l> <C-\><C-n><C-w>l
 
 " ---------------------------------------------------------------------------
-" NERDTree — the left-hand explorer
+" NERDTree / fzf / gitgutter
 " ---------------------------------------------------------------------------
 let g:NERDTreeShowHidden = 1
 let g:NERDTreeQuitOnOpen = 1
 let g:NERDTreeMinimalUI = 1
 let g:NERDTreeWinSize = 32
+let g:NERDTreeDirArrowExpandable = ''
+let g:NERDTreeDirArrowCollapsible = ''
 autocmd BufEnter * if winnr('$') == 1 && exists('b:NERDTree') && b:NERDTree.isTabTree() | quit | endif
 
-" netrw fallback if NERDTree is not installed yet
 let g:netrw_banner = 0
 let g:netrw_liststyle = 3
 let g:netrw_winsize = 30
 
-" ---------------------------------------------------------------------------
-" Airline / fzf
-" ---------------------------------------------------------------------------
-let g:airline_powerline_fonts = 1
-let g:airline_theme = 'gruvbox'
-let g:airline#extensions#tabline#enabled = 1
-
 let g:fzf_layout = { 'down': '~35%' }
+let g:gitgutter_map_keys = 0
 
 " ---------------------------------------------------------------------------
 " Filetypes
 " ---------------------------------------------------------------------------
-augroup vimrc_filetypes
+augroup dot_filetypes
   autocmd!
   autocmd FileType python setlocal shiftwidth=4 softtabstop=4 expandtab
-  autocmd FileType javascript,typescript,json,yaml,html,css setlocal shiftwidth=2 softtabstop=2
+  autocmd FileType javascript,typescript,json,yaml,html,css,scss
+        \ setlocal shiftwidth=2 softtabstop=2
   autocmd FileType make setlocal noexpandtab
+  autocmd FileType gitcommit setlocal colorcolumn=73 textwidth=72
+  autocmd FileType markdown setlocal wrap linebreak colorcolumn=80 spell
 augroup END
+
+" Persistence directories
+for s:dir in ['~/.vim/undo', '~/.vim/backup', '~/.vim/swap']
+  if !isdirectory(expand(s:dir))
+    call mkdir(expand(s:dir), 'p')
+  endif
+endfor
+let &undodir = expand('~/.vim/undo//')
+let &backupdir = expand('~/.vim/backup//')
+let &directory = expand('~/.vim/swap//')

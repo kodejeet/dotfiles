@@ -152,26 +152,47 @@ terminal position) only apply to new windows.
 
 ## Neovim
 
-`nvim/` → `~/.config/nvim`: a LazyVim setup (colorschemes, formatting,
-markdown, snippets, smear-cursor, autosave) with a left-hand file explorer from
-Snacks — no extra plugins. Warm startup is ~35-40 ms:
+Not managed by `install.sh`, on purpose: `~/.config/nvim` is your own git repo
+and is left exactly as it is. The repo keeps two snapshots instead:
+
+- `nvim/` — the original config (reference/backup, not linked)
+- `nvim-test/` — an experimental LazyVim variant with `vim.loader` and the
+  Snacks explorer on `<leader>e`, linked to `~/.config/nvim-test`
+
+Try the experimental one without touching the real config:
 
 ```sh
-nvim --startuptime /tmp/nvim.log +qa && tail -1 /tmp/nvim.log
+NVIM_APPNAME=nvim-test nvim
 ```
 
-Speed comes from `vim.loader.enable()`, `VeryLazy` for cosmetic plugins, and
-lazy.nvim's disabled runtime plugins. `<leader>e` opens the explorer at the
-project root, `<leader>E` at the cwd. `:Lazy` inspects plugins; every module
-under `lua/plugins/` is loaded automatically.
+That uses its own data dir (`~/.local/share/nvim-test`), so the first launch
+installs plugins fresh.
 
 ## Vim
 
-`vim/vimrc` → `~/.vimrc`: classic Vim 9.1 (no `+lua`), vimscript + vim-plug.
-Gruvbox + airline, NERDTree on `<leader>e`, fzf on `<leader>ff` / `<leader>fg`,
-fugitive, gitgutter, commentary, surround. NERDTree/fzf/fugitive are loaded on
-first use, so startup stays well under 200 ms. Plugins install on first launch
-(`vim-plug` bootstraps itself).
+`vim/vimrc` → `~/.vimrc`: classic Vim 9.1 (no `+lua`), pure vimscript, **no
+statusline plugin**. The whole UI is native and loads in ~70 ms:
+
+- **Statusline** — mode badge (colour changes per mode), file, flags, git
+  branch, filetype, encoding, format, line:col.
+- **Tabline as winbar** — current path on the left, open buffers in the middle
+  (current one highlighted, `●` for modified), filetype + branch on the right.
+  Always visible via `showtabline=2`. (Vim has no `winbar` option; this is the
+  native equivalent.)
+- **Gutter** — relative numbers, tuned `LineNr`/`CursorLineNr`, `signcolumn`
+  for gitgutter, `CursorLineSign`.
+- **Command area** — `showcmdloc=statusline` (mode/keys in the statusline),
+  `wildmenu` + `wildoptions=pum,fuzzy`, rounded-edge popup menu with shadow,
+  `messagesopt` history.
+- **Extras** — yank flash, inactive windows dimmed via `wincolor`, smooth
+  scroll, `splitkeep=screen`, break-indent, persistent undo.
+
+Plugins: gruvbox, NERDTree (`<leader>e`), fzf (`<leader>ff` / `<leader>fg`),
+fugitive, gitgutter, commentary, surround. NERDTree/fzf/fugitive load on first
+use. `<leader>r` reloads the config in place.
+
+Keys are space-leader: `<leader>w` save, `<leader>q` quit, `<leader>bn/bp/bd`
+buffers, `<leader>sv/sh` splits, `C-h/j/k/l` windows, `J/K` move lines.
 
 ## Emacs
 
