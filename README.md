@@ -3,11 +3,63 @@
 A starter template for [LazyVim](https://github.com/LazyVim/LazyVim).
 Refer to the [documentation](https://lazyvim.github.io/installation) to get started.
 
+## Install everything
+
+```sh
+./install.sh            # symlink shell, git, ssh, tmux, kitty, ghostty, emacs, starship
+./install.sh --dry-run  # preview, change nothing
+./install.sh --keyd     # also install keyd to /etc (uses sudo)
+```
+
+Existing real files are backed up to `~/.dotfiles-backup/<timestamp>/`, never
+deleted. The script is idempotent: running it again only reports what is
+already current.
+
+## Shell
+
+`shell/bashrc` → `~/.bashrc`: history of 100k entries with `erasedups`,
+starship prompt with a plain fallback, `EDITOR` set to `emacsclient -c -a ""`,
+guarded toolchain init (nvm, cargo, rbenv, bun, pixi), and short aliases.
+
+| Alias | Command |
+| --- | --- |
+| `e` / `et` | Emacs GUI / terminal frame via `emacsclient` |
+| `t` / `ta` / `tl` | tmux new-or-attach `main` / attach / list |
+| `v` | nvim |
+| `gs` / `gl` / `gc` / `gp` | git status / log / commit / push |
+| `ll` / `la` / `..` | listing and parent-directory shortcuts |
+| `gt` | today's GitHub contribution count (`--this`, `--all`) |
+
+Reload with `source ~/.bashrc`.
+
+## Git
+
+`git/gitconfig` → `~/.gitconfig`, plus `git/gitignore_global`. Rebasing pulls,
+`zdiff3` conflicts, auto-setup-remote pushes, histogram diffs, rerere, and
+`emacsclient` as the commit editor. Handy aliases: `git st`, `git lg`, `git
+last`, `git unstage`, `git amend`, `git undo`, `git wip`.
+
+Machine-specific settings go in `~/.gitconfig.local` (included automatically,
+untracked).
+
+## SSH
+
+`ssh/config` → `~/.ssh/config`: keepalives, agent forwarding, hashed known
+hosts, and GitHub/Gist identities. No keys or secrets in the repo; the
+installer sets `~/.ssh` to `700` and the config to `600`.
+
+## tmux
+
+`tmux/tmux.conf` → `~/.tmux.conf`: `C-a` prefix, mouse on, 50k scrollback,
+`|` and `-` splits in the current directory, vim pane movement (`h/j/k/l`) and
+resizing (`H/J/K/L`), vi copy-mode, and a Tokyo Night status bar. Reload with
+`prefix + r`.
+
 ## Kitty, Ghostty, Starship and helper scripts
 
-This repo also tracks my kitty, ghostty, emacs and starship configuration plus
-a few small helpers. Install them with symlinks so edits here take effect
-immediately:
+This repo also tracks my kitty, ghostty, emacs, shell, git, ssh, tmux and
+starship configuration plus a few small helpers. `./install.sh` links them all
+(see above); the manual equivalent is:
 
 ```sh
 mkdir -p ~/.config/kitty ~/.config/ghostty ~/.config ~/.local/bin

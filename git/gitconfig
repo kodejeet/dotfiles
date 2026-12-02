@@ -1,0 +1,90 @@
+# ~/.gitconfig — tracked in dotfiles, symlinked by install.sh
+# Machine-local overrides belong in ~/.gitconfig.local (not tracked).
+
+[user]
+	name = kodejeet
+	email = roshansahx2003@gmail.com
+
+[init]
+	defaultBranch = main
+
+[core]
+	editor = emacsclient -c -a ''
+	autocrlf = input
+	excludesfile = ~/.gitignore_global
+	pager = less -FRX
+
+[pull]
+	rebase = true
+	ff = only
+
+[push]
+	autoSetupRemote = true
+	default = current
+
+[fetch]
+	prune = true
+
+[diff]
+	algorithm = histogram
+	colorMoved = plain
+	mnemonicPrefix = true
+
+[merge]
+	conflictStyle = zdiff3
+
+[rerere]
+	enabled = true
+
+[rebase]
+	autoStash = true
+	autosquash = true
+
+[help]
+	autocorrect = 1
+
+[column]
+	ui = auto
+
+[status]
+	submoduleSummary = true
+
+[alias]
+	st = status -sb
+	co = checkout
+	sw = switch
+	br = branch -vv
+	lg = log --oneline --graph --decorate -20
+	ll = log --stat
+	last = log -1 --stat
+	unstage = restore --staged
+	amend = commit --amend --no-edit
+	undo = reset --soft HEAD~1
+	wip = !git add -A && git commit -m "wip"
+	tags = tag --sort=-creatordate
+	who = shortlog -sn --no-merges
+
+[credential "https://github.com"]
+	helper =
+	helper = !/usr/bin/gh auth git-credential
+
+[credential "https://gist.github.com"]
+	helper =
+	helper = !/usr/bin/gh auth git-credential
+
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+
+[lfs]
+	concurrenttransfers = 3
+
+[lfs "customtransfer.xet"]
+	path = git-xet
+	args = transfer
+	concurrent = true
+
+[include]
+	path = ~/.gitconfig.local

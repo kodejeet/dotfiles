@@ -1,0 +1,163 @@
+# ~/.bashrc — tracked in dotfiles, symlinked by install.sh
+# Non-login interactive shells read this file; ~/.profile sources it too.
+
+# If not running interactively, don't do anything.
+case $- in
+    *i*) ;;
+      *) return;;
+esac
+
+# ---------------------------------------------------------------------------
+# History
+# ---------------------------------------------------------------------------
+HISTCONTROL=ignoreboth:erasedups
+HISTSIZE=100000
+HISTFILESIZE=200000
+shopt -s histappend checkwinsize
+shopt -s dirspell cdspell globstar
+
+# ---------------------------------------------------------------------------
+# Prompt
+# ---------------------------------------------------------------------------
+if command -v starship >/dev/null 2>&1; then
+    eval "$(starship init bash)"
+else
+    PS1='\[\e[38;2;158;206;106m\]\u\[\e[0m\] \[\e[38;2;122;162;247m\]\w\[\e[0m\]\n\[\e[38;2;187;154;247m\]\$\[\e[0m\] '
+fi
+
+# ---------------------------------------------------------------------------
+# Editor: reuse the running Emacs via emacsclient
+# ---------------------------------------------------------------------------
+export EDITOR='emacsclient -c -a ""'
+export VISUAL="$EDITOR"
+export SUDO_EDITOR="$EDITOR"
+
+# ---------------------------------------------------------------------------
+# Paths (guard optional toolchains so a new machine still gets a shell)
+# ---------------------------------------------------------------------------
+path_add() { case ":$PATH:" in *":$1:"*) ;; *) PATH="$1:$PATH" ;; esac; }
+path_add "$HOME/.local/bin"
+path_add "$HOME/.cargo/bin"
+path_add "$HOME/.bun/bin"
+path_add "$HOME/.opencode/bin"
+path_add "$HOME/.pixi/bin"
+path_add "$HOME/.rd/bin"
+path_add "$HOME/.rbenv/bin"
+export PATH
+
+export BUN_INSTALL="$HOME/.bun"
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
+[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
+[ -x "$HOME/.rbenv/bin/rbenv" ] && eval "$("$HOME/.rbenv/bin/rbenv" init - --no-rehash bash)"
+[ -f "$HOME/.daytona.completion_script.bash" ] && . "$HOME/.daytona.completion_script.bash"
+
+# ---------------------------------------------------------------------------
+# Colors and aliases
+# ---------------------------------------------------------------------------
+if [ -x /usr/bin/dircolors ]; then
+    test -r ~/.dircolors && eval "$(dircolors -b ~/.dircolors)" || eval "$(dircolors -b)"
+    alias ls='ls --color=auto'
+    alias grep='grep --color=auto'
+    alias fgrep='fgrep --color=auto'
+    alias egrep='egrep --color=auto'
+fi
+
+alias ll='ls -alF'
+alias la='ls -A'
+alias l='ls -CF'
+alias cls='clear'
+alias ..='cd ..'
+alias ...='cd ../..'
+
+alias ga='git add'
+alias gc='git commit -m'
+alias gp='git push'
+alias gs='git status -sb'
+alias gl='git log --oneline --graph --decorate -20'
+
+alias v='nvim'
+alias e='emacsclient -c -a ""'
+alias et='emacsclient -t -a ""'
+alias t='tmux new-session -A -s main'
+alias ta='tmux attach -t'
+alias tl='tmux ls'
+
+alias alert='notify-send --urgency=low -i "$([ $? = 0 ] && echo terminal || echo error)" "$(history|tail -n1|sed -e '\''s/^\s*[0-9]\+\s*//;s/[;&|]\s*alert$//'\'')"'
+
+[ -f ~/.bash_aliases ] && . ~/.bash_aliases
+
+# ---------------------------------------------------------------------------
+# Completion
+# ---------------------------------------------------------------------------
+if ! shopt -oq posix; then
+  if [ -f /usr/share/bash-completion/bash_completion ]; then
+    . /usr/share/bash-completion/bash_completion
+  elif [ -f /etc/bash_completion ]; then
+    . /etc/bash_completion
+  fi
+fi
+
+# ---------------------------------------------------------------------------
+# gt — today's contribution counts
+# ---------------------------------------------------------------------------
+gt() {
+  local total
+  total=$(gh api graphql -f query='
+  {
+    viewer {
+      contributionsCollection(
+        from: "'"$(date +%Y-%m-%dT00:00:00)"'"
+        to: "'"$(date +%Y-%m-%dT23:59:59)"'"
+      ) {
+        totalCommitContributions
+      }
+    }
+  }
+  ' | grep totalCommitContributions | grep -o '[0-9]\+')
+
+  if [ "$1" = "" ]; then
+    echo "$total"
+    return
+  fi
+
+  if [ "$1" = "--this" ]; then
+    if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+      echo "not inside a git repo"
+      return 1
+    fi
+    echo "$total"
+    echo
+    git log \
+      --since="$(date +%Y-%m-%dT00:00:00)" \
+      --until="$(date +%Y-%m-%dT23:59:59)" \
+      --author="$(git config user.name)" \
+      --pretty=format:"  %s"
+    return
+  fi
+
+  if [ "$1" = "--all" ]; then
+    echo "$total"
+    echo
+    local ROOT="${GT_ROOT:-$HOME/gh-projs}"
+    find "$ROOT" -type d -name ".git" 2>/dev/null | while read -r gitdir; do
+      local repo logs
+      repo=$(dirname "$gitdir")
+      cd "$repo" || continue
+      logs=$(git log \
+        --since="$(date +%Y-%m-%dT00:00:00)" \
+        --until="$(date +%Y-%m-%dT23:59:59)" \
+        --author="$(git config user.name)" \
+        --pretty=format:"  %s")
+      if [ -n "$logs" ]; then
+        echo "$(basename "$repo"):"
+        echo "$logs"
+        echo
+      fi
+    done
+    return
+  fi
+
+  echo "usage: gt | gt --this | gt --all"
+}

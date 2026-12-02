@@ -1,0 +1,26 @@
+# ~/.ssh/config — tracked in dotfiles, symlinked by install.sh
+# No keys or secrets belong here; only connection defaults.
+
+Host *
+    AddKeysToAgent yes
+    ServerAliveInterval 60
+    ServerAliveCountMax 3
+    TCPKeepAlive yes
+    Compression yes
+    HashKnownHosts yes
+
+# Reuse one connection per host: makes repeated ssh/git/scp instant.
+# Uncomment if you don't mind a background master connection.
+# ControlMaster auto
+# ControlPath ~/.ssh/control-%C
+# ControlPersist 10m
+
+Host github.com
+    User git
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes
+
+Host gist.github.com
+    User git
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes

@@ -1,0 +1,19 @@
+# Things no repo should ever track.
+node_modules/
+dist/
+build/
+target/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.cache/
+.env
+.env.local
+
+# editors and OS noise
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
