@@ -5,8 +5,8 @@ Refer to the [documentation](https://lazyvim.github.io/installation) to get star
 
 ## Kitty, Ghostty, Starship and helper scripts
 
-This repo also tracks my kitty, ghostty and starship configuration plus a few
-small helpers. Install them with symlinks so edits here take effect
+This repo also tracks my kitty, ghostty, emacs and starship configuration plus
+a few small helpers. Install them with symlinks so edits here take effect
 immediately:
 
 ```sh
@@ -97,6 +97,30 @@ terminal position) only apply to new windows.
   `systemctl --user unmask app-com.mitchellh.ghostty.service`.
 - Notifications fire only for commands that run longer than 10s in an
   unfocused window.
+
+## Emacs
+
+`emacs/` is a small starter config that uses only built-ins — no package
+downloads, works offline. Symlink it and start the server once:
+
+```sh
+ln -sfn "$PWD/emacs/early-init.el" ~/.config/emacs/early-init.el
+ln -sfn "$PWD/emacs/init.el"       ~/.config/emacs/init.el
+ln -sfn "$PWD/emacs/README.md"     ~/.config/emacs/README.md
+cp "$PWD/emacs/local.el.example"   ~/.config/emacs/local.el   # fill in your identity
+systemctl --user enable --now emacs.service
+```
+
+Then `emacsclient -c -a ""` from anywhere. If `~/.emacs.d` exists, move it
+aside (`mv ~/.emacs.d ~/.emacs.d.bak`) so `~/.config/emacs` is used.
+
+What you get: Modus themes with `C-c t t`, ibuffer, Dired, fuzzy minibuffer
+completion, Org (capture `C-c c`, agenda `C-c a`, `~/org/`, Babel), project.el
+(`C-x p p`), eglot (`C-c e s`), tree-sitter, compile (`C-c b`), and scrollback
+that remembers where you were.
+
+Full key guide: [`emacs/README.md`](emacs/README.md). Machine-specific bits
+(name, email, msmtp) belong in the untracked `local.el`.
 
 ## keyd
 

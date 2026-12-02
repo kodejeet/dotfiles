@@ -1,0 +1,12 @@
+# Emacs state that should never be committed
+elpa/
+eln-cache/
+var/
+*.elc
+*.eln
+custom.el
+local.el
+transient/
+recentf
+bookmarks
+auto-save-list/

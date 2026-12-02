@@ -1,0 +1,12 @@
+;;; local.el.example --- machine-specific settings -*- lexical-binding: t; -*-
+;; Copy to local.el (same directory) and edit. local.el is gitignored, so
+;; names, addresses and mail passwords stay out of the repo.
+
+(setq user-full-name "Your Name"
+      user-mail-address "you@example.com")
+
+;; Send mail through msmtp: install `msmtp`, put the account in ~/.msmtprc,
+;; and Emacs will hand outgoing messages to it.
+(setq send-mail-function #'sendmail-send-it
+      message-send-mail-function #'message-send-mail-with-sendmail
+      sendmail-program "/usr/bin/msmtp")
