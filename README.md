@@ -185,14 +185,18 @@ statusline plugin**. The whole UI is native and loads in ~70 ms:
   `wildmenu` + `wildoptions=pum,fuzzy`, rounded-edge popup menu with shadow,
   `messagesopt` history.
 - **Extras** — yank flash, inactive windows dimmed via `wincolor`, smooth
-  scroll, `splitkeep=screen`, break-indent, persistent undo.
+  scroll, `splitkeep=screen`, persistent undo.
+- **Soft wrap** — long lines wrap visually (`wrap` + `linebreak` +
+  `breakindent`, `↪` marker) in every filetype, code included; nothing is
+  inserted into the buffer. `colorcolumn=80` still marks the intended width.
 
 Plugins: gruvbox, NERDTree (`<leader>e`), fzf (`<leader>ff` / `<leader>fg`),
 fugitive, gitgutter, commentary, surround. NERDTree/fzf/fugitive load on first
 use. `<leader>r` reloads the config in place.
 
 Keys are space-leader: `<leader>w` save, `<leader>q` quit, `<leader>bn/bp/bd`
-buffers, `<leader>sv/sh` splits, `C-h/j/k/l` windows, `J/K` move lines.
+buffers, `<leader>sv/sh` splits (`so` = only this window, `sc` = close it),
+`C-h/j/k/l` windows, `J/K` move lines.
 
 ## Emacs
 

@@ -90,10 +90,12 @@ set splitright
 set splitbelow
 set splitkeep=screen
 set equalalways
-set nowrap
+set wrap
 set linebreak
 set breakindent
+set breakindentopt=shift:2,min:20
 set showbreak=↪\ 
+set display=lastline
 set colorcolumn=80
 set list
 set listchars=tab:»·,trail:·,nbsp:·,extends:›,precedes:‹
@@ -343,6 +345,8 @@ nnoremap <silent> <leader>bl :Buffers<CR>
 " Windows and tabs
 nnoremap <silent> <leader>sv :vsplit<CR>
 nnoremap <silent> <leader>sh :split<CR>
+nnoremap <silent> <leader>so :only<CR>
+nnoremap <silent> <leader>sc :close<CR>
 nnoremap <silent> <leader>tn :tabnew<CR>
 nnoremap <silent> <leader>tc :tabclose<CR>
 nnoremap <C-h> <C-w>h
