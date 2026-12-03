@@ -10,6 +10,10 @@
 
 set nocompatible
 
+" Leader must be set before any <leader> mapping is defined.
+let mapleader = " "
+let maplocalleader = ","
+
 " ---------------------------------------------------------------------------
 " Look (set before syntax/colorscheme so they load once, not twice)
 " ---------------------------------------------------------------------------
@@ -93,7 +97,7 @@ set equalalways
 set wrap
 set linebreak
 set breakindent
-set breakindentopt=shift:2,min:20
+set breakindentopt=shift:2
 set showbreak=↪\ 
 set display=lastline
 set colorcolumn=80
@@ -151,6 +155,9 @@ function! s:Hi() abort
   highlight! StatusInfo  guifg=#a89984 guibg=#3c3836
   highlight! StatusLine  guifg=#ebdbb2 guibg=#3c3836 gui=NONE
   highlight! StatusLineNC guifg=#928374 guibg=#282828 gui=NONE
+  highlight! SLPath      guifg=#ebdbb2 guibg=#3c3836
+  highlight! SLGit       guifg=#b8bb26 guibg=#3c3836
+  highlight! SLInfo      guifg=#a89984 guibg=#3c3836
   highlight! TopPath     guifg=#ebdbb2 guibg=#282828 gui=bold
   highlight! TopSep      guifg=#928374 guibg=#282828
   highlight! TopBuf      guifg=#928374 guibg=#282828
@@ -249,18 +256,148 @@ augroup dot_git
 augroup END
 
 " ---------------------------------------------------------------------------
-" Statusline (bottom)
+" Statusline variants + on-demand picker
 " ---------------------------------------------------------------------------
-let &statusline =
-      \ '%#StatusMode# %{DotModeName()} ' .
-      \ '%#StatusFile# %f %m%r%h%w' .
-      \ '%#StatusGit# %{DotGitBranch()}' .
-      \ '%=' .
-      \ '%#StatusInfo# %{&filetype ==# "" ? "text" : &filetype}' .
-      \ ' %{&fileencoding ==# "" ? &encoding : &fileencoding}' .
-      \ ' %{&fileformat}' .
-      \ ' %l:%v' .
-      \ ' %P '
+" Only the chosen variant is ever built: the renderer functions below are
+" called exactly once, when a variant is applied. Nothing else is evaluated
+" on redraw, and fzf is loaded only when the picker is opened.
+function! s:SLDefault() abort
+  return '%#StatusMode# %{DotModeName()} ' .
+        \ '%#StatusFile# %f %m%r%h%w' .
+        \ '%#StatusGit# %{DotGitBranch()}' .
+        \ '%=' .
+        \ '%#StatusInfo# %{&filetype ==# "" ? "text" : &filetype}' .
+        \ ' %{&fileencoding ==# "" ? &encoding : &fileencoding}' .
+        \ ' %{&fileformat}' .
+        \ ' %l:%v' .
+        \ ' %P '
+endfunction
+
+function! s:SLMinimal() abort
+  return '%#StatusFile# %f %m %= %#StatusInfo# %l:%v '
+endfunction
+
+function! s:SLGit() abort
+  return '%#StatusFile# %f %m%r%h%w ' .
+        \ '%#StatusGit# %{DotGitBranch()} %= ' .
+        \ '%#StatusInfo# %{&filetype ==# "" ? "text" : &filetype}  %l:%v '
+endfunction
+
+function! s:SLBlocks() abort
+  return '%#StatusMode# %{DotModeName()} ' .
+        \ '%#SLPath# %f %m%r%h%w ' .
+        \ '%#SLGit# %{DotGitBranch()} ' .
+        \ '%=' .
+        \ '%#SLInfo# %{&filetype ==# "" ? "text" : &filetype}  %l:%v  %P '
+endfunction
+
+function! s:SLFull() abort
+  return '%#StatusMode# %{DotModeName()} ' .
+        \ '%#StatusFile# %F %m%r%h%w ' .
+        \ '%#StatusGit# %{DotGitBranch()} %= ' .
+        \ '%#StatusInfo# %{&filetype ==# "" ? "text" : &filetype} ' .
+        \ '%{&fileencoding ==# "" ? &encoding : &fileencoding} ' .
+        \ '%{&fileformat} %l:%v %P '
+endfunction
+
+function! s:SLNone() abort
+  return ''
+endfunction
+
+let s:sl_file = expand('~/.vim/statusline')
+let s:sl_current = 'default'
+let s:sl_desc = {
+      \ 'default': 'mode badge · file · branch · filetype · position',
+      \ 'minimal': 'file and position only',
+      \ 'git':     'file · branch · filetype · position',
+      \ 'blocks':  'coloured blocks, compact',
+      \ 'full':    'absolute path and every flag',
+      \ 'none':    'hide the statusline',
+      \ }
+let s:sl_render = {
+      \ 'default': function('s:SLDefault'),
+      \ 'minimal': function('s:SLMinimal'),
+      \ 'git':     function('s:SLGit'),
+      \ 'blocks':  function('s:SLBlocks'),
+      \ 'full':    function('s:SLFull'),
+      \ 'none':    function('s:SLNone'),
+      \ }
+
+function! s:StatuslineApply(name, persist) abort
+  if !has_key(s:sl_desc, a:name) | return | endif
+  let s:sl_current = a:name
+  if a:name ==# 'none'
+    set laststatus=0
+  else
+    set laststatus=2
+    let &statusline = call(s:sl_render[a:name], [])
+  endif
+  redrawstatus
+  if a:persist
+    call writefile([a:name], s:sl_file)
+  endif
+endfunction
+
+function! DotStatuslineComplete(A, L, P) abort
+  return filter(sort(keys(s:sl_desc)), 'stridx(v:val, a:A) == 0')
+endfunction
+
+function! s:StatuslinePick(line) abort
+  let l:name = trim(split(a:line, "\t")[0])
+  call s:StatuslineApply(substitute(l:name, '^\* ', '', ''), 1)
+endfunction
+
+function! s:StatuslineFallback() abort
+  let l:names = sort(keys(s:sl_desc))
+  let l:lines = ['Statusline:']
+  for l:i in range(len(l:names))
+    let l:name = l:names[l:i]
+    call add(l:lines, (l:i + 1) . '. ' . l:name . ' — ' . s:sl_desc[l:name])
+  endfor
+  let l:choice = inputlist(l:lines)
+  if l:choice > 0 && l:choice <= len(l:names)
+    call s:StatuslineApply(l:names[l:choice - 1], 1)
+  endif
+endfunction
+
+function! s:StatuslinePanel() abort
+  silent! call plug#load('fzf', 'fzf.vim')
+  if !exists('*fzf#run')
+    return s:StatuslineFallback()
+  endif
+  let l:items = []
+  for l:name in sort(keys(s:sl_desc))
+    call add(l:items, (l:name ==# s:sl_current ? '* ' : '  ') .
+          \ l:name . "\t" . s:sl_desc[l:name])
+  endfor
+  call fzf#run(fzf#wrap('statusline', {
+        \ 'source': l:items,
+        \ 'sink': function('s:StatuslinePick'),
+        \ 'options': ['--delimiter=\t', '--with-nth=1,2',
+        \             '--header=Statusline (Enter apply, Esc cancel)',
+        \             '--prompt=statusline> '],
+        \ }))
+endfunction
+
+function! DotStatuslineCommand(...) abort
+  let l:name = a:0 ? trim(a:1) : ''
+  if empty(l:name)
+    call s:StatuslinePanel()
+  else
+    call s:StatuslineApply(l:name, 1)
+  endif
+endfunction
+
+command! -nargs=? -complete=customlist,DotStatuslineComplete Statusline call DotStatuslineCommand(<q-args>)
+
+nnoremap <silent> <leader>uS :Statusline<CR>
+
+if filereadable(s:sl_file)
+  let s:sl_saved = trim(get(readfile(s:sl_file), 0, ''))
+  if has_key(s:sl_desc, s:sl_saved) | let s:sl_current = s:sl_saved | endif
+  unlet s:sl_saved
+endif
+call s:StatuslineApply(s:sl_current, 0)
 
 " ---------------------------------------------------------------------------
 " Tabline: current path on the left (winbar-ish), buffers, then filetype/git
@@ -325,11 +462,37 @@ if exists('+wincolor')
 endif
 
 " ---------------------------------------------------------------------------
+" Wrap: keep soft-wrap on in every normal window (splits can drift)
+" ---------------------------------------------------------------------------
+augroup dot_wrap
+  autocmd!
+  autocmd BufWinEnter,WinNew * if &buftype ==# '' && &filetype !=# 'nerdtree' | setlocal wrap linebreak breakindent | endif
+augroup END
+
+" If startup left one stray empty window next to a real file, drop it.
+function! s:DropStraySplit() abort
+  if winnr('$') != 2 | return | endif
+  let l:empty = []
+  for l:info in getwininfo()
+    if bufname(l:info.bufnr) ==# '' &&
+          \ getbufvar(l:info.bufnr, '&buftype') ==# '' &&
+          \ getbufvar(l:info.bufnr, '&modified') == 0
+      call add(l:empty, l:info)
+    endif
+  endfor
+  if len(l:empty) == 1
+    call win_execute(l:empty[0].winid, 'close')
+  endif
+endfunction
+
+augroup dot_layout
+  autocmd!
+  autocmd VimEnter * call <SID>DropStraySplit()
+augroup END
+
+" ---------------------------------------------------------------------------
 " Keys
 " ---------------------------------------------------------------------------
-let mapleader = " "
-let maplocalleader = ","
-
 nnoremap <leader>w :w<CR>
 nnoremap <leader>q :q<CR>
 nnoremap <leader>x :x<CR>
@@ -337,10 +500,24 @@ nnoremap <leader>r :source $MYVIMRC<CR>:echo "vimrc reloaded"<CR>
 nnoremap <silent> <Esc> :nohlsearch<CR><Esc>
 
 " Buffers
+" Jump to the Nth listed buffer without leaving the current window.
+function! DotBufferByIndex(n) abort
+  if &filetype ==# 'nerdtree' | return | endif
+  let l:bufs = getbufinfo({ 'buflisted': 1 })
+  if a:n < 1 || a:n > len(l:bufs) | return | endif
+  execute 'buffer ' . l:bufs[a:n - 1].bufnr
+endfunction
+
 nnoremap <silent> <leader>bn :bnext<CR>
 nnoremap <silent> <leader>bp :bprevious<CR>
 nnoremap <silent> <leader>bd :bdelete<CR>
 nnoremap <silent> <leader>bl :Buffers<CR>
+nnoremap <silent> ]b :bnext<CR>
+nnoremap <silent> [b :bprevious<CR>
+for s:i in range(1, 9)
+  execute 'nnoremap <silent> <leader>' . s:i . ' <Cmd>call DotBufferByIndex(' . s:i . ')<CR>'
+endfor
+unlet s:i
 
 " Windows and tabs
 nnoremap <silent> <leader>sv :vsplit<CR>
@@ -354,9 +531,22 @@ nnoremap <C-j> <C-w>j
 nnoremap <C-k> <C-w>k
 nnoremap <C-l> <C-w>l
 
+" Jump straight to window 1..9 (Alt-1 … Alt-9).
+for s:i in range(1, 9)
+  execute 'nnoremap <silent> <M-' . s:i . '> :' . s:i . 'wincmd w<CR>'
+endfor
+unlet s:i
+
+" Resize the focused window (including the NERDTree sidebar).
+nnoremap <silent> <C-Left>  :vertical resize -2<CR>
+nnoremap <silent> <C-Right> :vertical resize +2<CR>
+nnoremap <silent> <C-Up>    :resize +1<CR>
+nnoremap <silent> <C-Down>  :resize -1<CR>
+
 " Explorer / search / git
 nnoremap <silent> <leader>e :NERDTreeToggle<CR>
 nnoremap <silent> <leader>E :NERDTreeFind<CR>
+nnoremap <silent> <leader>ef :NERDTreeFocus<CR>
 nnoremap <silent> <leader>ff :Files<CR>
 nnoremap <silent> <leader>fg :Rg<CR>
 nnoremap <silent> <leader>fb :Buffers<CR>
@@ -392,6 +582,13 @@ let g:NERDTreeWinSize = 32
 let g:NERDTreeDirArrowExpandable = ''
 let g:NERDTreeDirArrowCollapsible = ''
 autocmd BufEnter * if winnr('$') == 1 && exists('b:NERDTree') && b:NERDTree.isTabTree() | quit | endif
+
+" NERDTree: u is "root up a directory". Add the netrw/nvim muscle-memory keys.
+augroup dot_nerdtree_maps
+  autocmd!
+  autocmd FileType nerdtree nnoremap <buffer> <silent> <BS> u
+  autocmd FileType nerdtree nnoremap <buffer> <silent> - u
+augroup END
 
 let g:netrw_banner = 0
 let g:netrw_liststyle = 3

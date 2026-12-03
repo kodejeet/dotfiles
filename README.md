@@ -155,7 +155,9 @@ terminal position) only apply to new windows.
 Not managed by `install.sh`, on purpose: `~/.config/nvim` is your own git repo
 and is left exactly as it is. The repo keeps two snapshots instead:
 
-- `nvim/` — the original config (reference/backup, not linked)
+- `nvim/` — the original config (reference/backup, not linked), plus one
+  addition: `lua/plugins/statusline.lua`, an lualine profile picker
+  (`<leader>uS` / `:Statusline`) that applies only the selected profile
 - `nvim-test/` — an experimental LazyVim variant with `vim.loader` and the
   Snacks explorer on `<leader>e`, linked to `~/.config/nvim-test`
 
@@ -171,10 +173,13 @@ installs plugins fresh.
 ## Vim
 
 `vim/vimrc` → `~/.vimrc`: classic Vim 9.1 (no `+lua`), pure vimscript, **no
-statusline plugin**. The whole UI is native and loads in ~70 ms:
+statusline plugin**. The whole UI is native and loads in ~70 ms. Full key
+cheat sheet (including the differences from Neovim): [`vim/README.md`](vim/README.md).
 
-- **Statusline** — mode badge (colour changes per mode), file, flags, git
-  branch, filetype, encoding, format, line:col.
+- **Statusline** — six switchable profiles (`default`, `minimal`, `git`,
+  `blocks`, `full`, `none`) picked on demand with `<leader>uS` /
+  `:Statusline`; only the chosen renderer is built and the choice is saved in
+  `~/.vim/statusline`.
 - **Tabline as winbar** — current path on the left, open buffers in the middle
   (current one highlighted, `●` for modified), filetype + branch on the right.
   Always visible via `showtabline=2`. (Vim has no `winbar` option; this is the
@@ -195,8 +200,11 @@ fugitive, gitgutter, commentary, surround. NERDTree/fzf/fugitive load on first
 use. `<leader>r` reloads the config in place.
 
 Keys are space-leader: `<leader>w` save, `<leader>q` quit, `<leader>bn/bp/bd`
-buffers, `<leader>sv/sh` splits (`so` = only this window, `sc` = close it),
-`C-h/j/k/l` windows, `J/K` move lines.
+buffers (`1`–`9` jump straight to a buffer), `<leader>sv/sh` splits
+(`so` = only this window, `sc` = close it), `C-h/j/k/l` windows,
+`Alt-1`–`Alt-9` jump to a window, `C-Arrows` resize, `J/K` move lines.
+The explorer uses NERDTree keys: `Enter`/`o` open, `u` (also `<BS>`/`-`) up a
+directory, `<leader>ef` focus it.
 
 ## Emacs
 
