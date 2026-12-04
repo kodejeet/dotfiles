@@ -18,7 +18,7 @@ the tiny renderer functions.
 
 | Key / command | What it does |
 | --- | --- |
-| `<leader>uS` | Open the statusline panel (fzf, loaded on demand) |
+| `<leader>uS` / `<leader>us` | Open the statusline panel (fzf, loaded on demand) |
 | `:Statusline` | Same panel |
 | `:Statusline <name>` | Apply directly, with tab completion |
 | `:Statusline none` | Hide the statusline |
@@ -42,7 +42,8 @@ To add a profile, add a function in the "Statusline variants" section of
 `vimrc`, then an entry in both `s:sl_desc` and `s:sl_render`.
 
 > Neovim: the same idea lives in `nvim/lua/plugins/statusline.lua` for
-> lualine. `<leader>uS` opens the overlay there too.
+> lualine. `<leader>z` opens the overlay there (`<leader>uS` is LazyVim's
+> smooth-scroll toggle).
 
 ---
 
@@ -186,7 +187,7 @@ git commits.
 | Area | Vim here | Neovim/LazyVim |
 | --- | --- | --- |
 | Language | vimscript | Lua |
-| Statusline | native, profiles via `<leader>uS` | lualine + `<leader>uS` overlay |
+| Statusline | native, profiles via `<leader>uS` / `<leader>us` | lualine + `<leader>z` overlay |
 | Top bar | `tabline` doubles as a winbar | real `winbar` |
 | Sidebar | NERDTree | Snacks explorer |
 | Dimming | `wincolor` on `WinLeave` | `winblend`/plugins |
@@ -215,3 +216,17 @@ always reserved for gitgutter.
   `wincolor`.
 - `set lazyredraw`, `ttyfast`, no swap/backup files, persistent undo.
 - The stray-split cleanup is a single `VimEnter` check.
+- `updatetime=1000` and `timeoutlen=600` (keys still resolve instantly via
+  `ttimeoutlen=10`); `CursorHold` work is rare, not per-keystroke.
+- Gitgutter no longer diffs on every `CursorHold`: idle updates are removed at
+  the first `BufWinEnter`, and signs refresh on `InsertLeave`/`BufWritePost`
+  (plus the plugin's own `BufEnter`). Signs are capped at 300 and line
+  highlighting is off.
+- NERDTree skips heavy directories (`node_modules`, `.git`, `.cache`, `target`,
+  `dist`, `build`, virtualenvs, `__pycache__`) via `NERDTreeIgnore`.
+- **Big files** (>2 MB, or any file with a >5000-char line such as minified
+  JS): wrap, list chars, smoothscroll, cursorline, relativenumber, signcolumn,
+  folds, syntax and gitgutter are disabled for that buffer only. Normal files
+  keep the full UI.
+- `wildignore` covers object files, caches, build output, virtualenvs and VCS
+  metadata, so completion and fzf do not walk junk.

@@ -157,7 +157,7 @@ and is left exactly as it is. The repo keeps two snapshots instead:
 
 - `nvim/` — the original config (reference/backup, not linked), plus one
   addition: `lua/plugins/statusline.lua`, an lualine profile picker
-  (`<leader>uS` / `:Statusline`) that applies only the selected profile
+  (`<leader>z` / `:Statusline`) that applies only the selected profile
 - `nvim-test/` — an experimental LazyVim variant with `vim.loader` and the
   Snacks explorer on `<leader>e`, linked to `~/.config/nvim-test`
 
@@ -177,7 +177,7 @@ statusline plugin**. The whole UI is native and loads in ~70 ms. Full key
 cheat sheet (including the differences from Neovim): [`vim/README.md`](vim/README.md).
 
 - **Statusline** — six switchable profiles (`default`, `minimal`, `git`,
-  `blocks`, `full`, `none`) picked on demand with `<leader>uS` /
+  `blocks`, `full`, `none`) picked on demand with `<leader>uS` / `<leader>us` /
   `:Statusline`; only the chosen renderer is built and the choice is saved in
   `~/.vim/statusline`.
 - **Tabline as winbar** — current path on the left, open buffers in the middle

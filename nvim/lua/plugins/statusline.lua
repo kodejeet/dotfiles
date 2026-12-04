@@ -7,7 +7,10 @@
 --
 --   :Statusline            open the panel
 --   :Statusline minimal    apply directly (tab completion works)
---   <leader>uS             same as :Statusline
+--   <leader>z              same as :Statusline
+--
+-- LazyVim already uses <leader>uS for the scroll/smooth animation toggle,
+-- so the picker lives on <leader>z instead.
 --
 -- The choice is remembered in stdpath("state")/dot-statusline.
 
@@ -167,7 +170,7 @@ end, {
   end,
 })
 
-vim.keymap.set("n", "<leader>uS", "<cmd>Statusline<cr>", { desc = "Statusline picker" })
+vim.keymap.set("n", "<leader>z", "<cmd>Statusline<cr>", { desc = "Statusline picker" })
 
 return {
   {

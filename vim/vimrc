@@ -56,8 +56,8 @@ set mousemodel=popup
 set clipboard=unnamedplus
 set backspace=indent,eol,start
 set whichwrap=b,s,<,>,[,]
-set updatetime=250
-set timeoutlen=400 ttimeoutlen=10
+set updatetime=1000
+set timeoutlen=600 ttimeoutlen=10
 set history=1000
 set undofile
 set nobackup
@@ -117,7 +117,7 @@ set pumborder=double,margin,shadow
 set wildmenu
 set wildmode=longest:full,full
 set wildoptions=pum,fuzzy
-set wildignore=*.o,*.obj,*.pyc,*.class,*.swp,node_modules/**,.git/**
+set wildignore=*.o,*.obj,*.pyc,*.class,*.swp,node_modules/**,.git/**,.cache/**,.local/**,target/**,dist/**,build/**,__pycache__/**,.venv/**,venv/**
 set messagesopt=hit-enter,history:500
 set showcmdloc=statusline
 set belloff=all
@@ -391,6 +391,7 @@ endfunction
 command! -nargs=? -complete=customlist,DotStatuslineComplete Statusline call DotStatuslineCommand(<q-args>)
 
 nnoremap <silent> <leader>uS :Statusline<CR>
+nnoremap <silent> <leader>us :Statusline<CR>
 
 if filereadable(s:sl_file)
   let s:sl_saved = trim(get(readfile(s:sl_file), 0, ''))
@@ -490,6 +491,27 @@ augroup dot_layout
   autocmd VimEnter * call <SID>DropStraySplit()
 augroup END
 
+" Big files: turn off the expensive UI bits. Wrap is nice on code, not on a
+" 100 MB minified file, and gitgutter/syntax/undo are the usual culprits.
+function! s:BigFileMode() abort
+  setlocal nowrap nolist nosmoothscroll nocursorline norelativenumber
+  setlocal noundofile signcolumn=no nofoldenable
+  silent! syntax clear
+  if exists('*gitgutter#buffer_disable')
+    silent! call gitgutter#buffer_disable(bufnr('%'))
+  endif
+endfunction
+
+augroup dot_bigfile
+  autocmd!
+  autocmd BufReadPre * if getfsize(expand('<afile>')) > 2097152 | let b:dot_bigfile = 1 | setlocal noundofile | endif
+  " Minified / generated files are small on disk but have enormous lines.
+  autocmd BufReadPost * if !get(b:, 'dot_bigfile', 0) && line('$') > 0 &&
+        \ max(map(getline(1, min([line('$'), 50])), 'strlen(v:val)')) > 5000
+        \ | let b:dot_bigfile = 1 | endif
+  autocmd BufReadPost,BufWinEnter * if get(b:, 'dot_bigfile', 0) | call s:BigFileMode() | endif
+augroup END
+
 " ---------------------------------------------------------------------------
 " Keys
 " ---------------------------------------------------------------------------
@@ -579,6 +601,12 @@ let g:NERDTreeShowHidden = 1
 let g:NERDTreeQuitOnOpen = 1
 let g:NERDTreeMinimalUI = 1
 let g:NERDTreeWinSize = 32
+let g:NERDTreeWinPos = 'left'
+let g:NERDTreeHighlightCursorline = 0
+let g:NERDTreeRespectWildIgnore = 1
+let g:NERDTreeIgnore = ['\.git$', '^node_modules$', '^\.cache$', '^\.local$',
+      \ '^\.npm$', '^\.cargo$', '^\.rustup$', '^target$', '^dist$', '^build$',
+      \ '^__pycache__$', '^\.venv$', '^venv$']
 let g:NERDTreeDirArrowExpandable = ''
 let g:NERDTreeDirArrowCollapsible = ''
 autocmd BufEnter * if winnr('$') == 1 && exists('b:NERDTree') && b:NERDTree.isTabTree() | quit | endif
@@ -596,6 +624,18 @@ let g:netrw_winsize = 30
 
 let g:fzf_layout = { 'down': '~35%' }
 let g:gitgutter_map_keys = 0
+let g:gitgutter_max_signs = 300
+let g:gitgutter_highlight_lines = 0
+let g:gitgutter_highlight_linenrs = 0
+let g:gitgutter_async = 1
+
+" Gitgutter: no diff on every CursorHold. Refresh when leaving insert mode
+" and after writes; still refreshed on BufEnter by the plugin itself.
+augroup dot_gitgutter_perf
+  autocmd!
+  autocmd BufWinEnter * if !exists('g:dot_gg_perf') | let g:dot_gg_perf = 1 | silent! autocmd! gitgutter CursorHold,CursorHoldI | endif
+  autocmd InsertLeave,BufWritePost * if &buftype ==# '' | silent! GitGutter | endif
+augroup END
 
 " ---------------------------------------------------------------------------
 " Filetypes
