@@ -26,7 +26,7 @@ from ..util import (
     control_path,
     info,
     read_json,
-    run,
+    run as run_cmd,
     ssh_options,
     state_path,
     validate_host,
@@ -126,7 +126,7 @@ def _live_agent(path: str | Path) -> bool:
     p = Path(path)
     if not p.is_socket():
         return False
-    proc = run(["ssh-add", "-l"], timeout=5, env={**os.environ, "SSH_AUTH_SOCK": str(p)})
+    proc = run_cmd(["ssh-add", "-l"], timeout=5, env={**os.environ, "SSH_AUTH_SOCK": str(p)})
     # 0 = keys, 1 = no keys, 2 = cannot connect
     return proc.returncode in (0, 1)
 
@@ -166,7 +166,7 @@ def agent_ensure(config: Config) -> str:
             managed.unlink()
         except OSError:
             pass
-    proc = run(["ssh-agent", "-a", str(managed)], timeout=10)
+    proc = run_cmd(["ssh-agent", "-a", str(managed)], timeout=10)
     if proc.returncode != 0:
         raise KittyToolsError(f"ssh-agent failed: {(proc.stderr or '').strip()[:300]}")
     pid = None
@@ -228,7 +228,7 @@ def apply_forwards(host: str, config: Config, forwards: list[dict]) -> int:
             "ssh", *ssh_options(config),
             "-O", "forward", "-L", forward_arg(item), "--", host,
         ]
-        proc = run(argv, timeout=15)
+        proc = run_cmd(argv, timeout=15)
         if proc.returncode != 0:
             failures += 1
             warn(f"forward {forward_arg(item)} failed: {(proc.stderr or '').strip()[:200]}")
@@ -324,7 +324,7 @@ def cmd_status(args: argparse.Namespace, config: Config) -> int:
     entry = host_entry(state, host)
     cp = control_path(config)
     argv = ["ssh", *ssh_options(config), "-O", "check", "--", host]
-    proc = run(argv, timeout=10)
+    proc = run_cmd(argv, timeout=10)
     print(f"host: {host}")
     print(f"control socket: {cp}")
     print(f"connection: {'up' if proc.returncode == 0 else 'down'}")
