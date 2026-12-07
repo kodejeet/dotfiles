@@ -1,0 +1,11 @@
+{
+  "name": "remote-files",
+  "command": "remote",
+  "summary": "Edit, push, pull and paste images to remote machines over SSH",
+  "status": "implemented",
+  "implementation": "native+ssh",
+  "branch": "feat/kitty-remote-files",
+  "requires": ["ssh", "kitten"],
+  "commands": ["edit", "pull", "push", "paste-image", "transfer"],
+  "limitations": "Directories require the native transfer kitten or scp; arbitrary remote processes are never moved. Native `remote_file`/`transfer` remain preferred inside `kitten ssh` sessions."
+}
