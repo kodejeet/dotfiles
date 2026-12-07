@@ -201,7 +201,7 @@ def cmd_hook(args: argparse.Namespace, config: Config) -> int:
     if not isinstance(body, str):
         body = json.dumps(body, indent=2)[:4000]
     urgency = "critical" if any(k in event.lower() for k in ("permission", "approval", "blocked", "error")) else "normal"
-    notify(title, body, urgency=urgency, icon="dialog-question" if urgency == "critical" else "info")
+    notify(title, body, urgency=urgency, icon="question" if urgency == "critical" else "info")
     return 0
 
 
@@ -267,7 +267,7 @@ def cmd_request(args: argparse.Namespace, config: Config) -> int:
         args.title,
         body or f"Request {request_id} is pending approval",
         urgency="critical",
-        icon="dialog-question",
+        icon="question",
         buttons=["Approve", "Deny"],
         identifier=f"kitty-tools-{request_id}",
     )
