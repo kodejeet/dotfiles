@@ -1,0 +1,11 @@
+{
+  "name": "remote-browser",
+  "command": "browser",
+  "summary": "Open remote URLs locally and forward OAuth localhost callbacks over SSH",
+  "status": "implemented",
+  "implementation": "custom socket bridge",
+  "branch": "feat/kitty-remote-browser",
+  "requires": ["ssh", "xdg-open"],
+  "commands": ["connect", "bridge", "open", "callback", "status"],
+  "limitations": "Requires `kitty-tools browser connect HOST` (or an equivalent SSH remote Unix-socket forward). Only http/https; no network listener is created."
+}
