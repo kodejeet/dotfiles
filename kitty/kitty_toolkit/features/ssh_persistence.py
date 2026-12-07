@@ -126,7 +126,10 @@ def _live_agent(path: str | Path) -> bool:
     p = Path(path)
     if not p.is_socket():
         return False
-    proc = run_cmd(["ssh-add", "-l"], timeout=5, env={**os.environ, "SSH_AUTH_SOCK": str(p)})
+    try:
+        proc = run_cmd(["ssh-add", "-l"], timeout=5, env={**os.environ, "SSH_AUTH_SOCK": str(p)})
+    except KittyToolsError:
+        return False
     # 0 = keys, 1 = no keys, 2 = cannot connect
     return proc.returncode in (0, 1)
 
@@ -217,7 +220,9 @@ def connection_argv(host: str, config: Config, forwards: list[dict], extra: list
     argv = [*base, *ssh_options(config)]
     for item in forwards:
         argv += ["-L", forward_arg(item)]
-    argv += ["--", host, *extra]
+    # Extra options must precede the destination; after it ssh runs a remote command.
+    argv += list(extra)
+    argv += ["--", host]
     return argv
 
 

@@ -73,8 +73,9 @@ class ConnectionTests(unittest.TestCase):
         self.assertIn("ControlMaster=auto", argv)
         self.assertIn("127.0.0.1:8080:localhost:80", " ".join(argv))
         self.assertIn("-L", argv)
-        self.assertIn("server", argv)
-        self.assertEqual(argv[-2:], ["-p", "2222"])
+        self.assertEqual(argv[-2:], ["--", "server"])
+        self.assertLess(argv.index("-p"), argv.index("--"))
+        self.assertEqual(argv[argv.index("-p") + 1], "2222")
 
     def test_agent_status_no_socket(self):
         with mock.patch.dict(os.environ, {"SSH_AUTH_SOCK": "/nonexistent/socket"}, clear=False):
