@@ -35,7 +35,7 @@ from ..util import (
     KittyToolsError,
     control_path,
     info,
-    run,
+    run as run_cmd,
     ssh_options,
     validate_host,
     which,
@@ -135,7 +135,7 @@ class BrowserBridge:
             "-L", f"127.0.0.1:{port}:localhost:{port}",
             "--", self.host,
         ]
-        proc = run(argv, timeout=15)
+        proc = run_cmd(argv, timeout=15)
         if proc.returncode != 0:
             raise KittyToolsError(f"ssh forward failed: {(proc.stderr or '').strip()[:300]}")
 
@@ -330,7 +330,7 @@ def _write_remote_token(host: str, token: str, config: Config) -> None:
         'umask 077; mkdir -p -- "$HOME/.config/kitty"; '
         f'cat > "$HOME/.config/kitty/{TOKEN_NAME}"'
     )
-    proc = run(
+    proc = run_cmd(
         ["ssh", *ssh_options(config, batch=False), "--", host, script],
         input_text=token + "\n",
         timeout=60,
@@ -342,7 +342,7 @@ def _write_remote_token(host: str, token: str, config: Config) -> None:
 def _remove_remote_token(host: str, config: Config) -> None:
     script = f'rm -f -- "$HOME/.config/kitty/{TOKEN_NAME}"'
     try:
-        run(["ssh", *ssh_options(config), "--", host, script], timeout=15)
+        run_cmd(["ssh", *ssh_options(config), "--", host, script], timeout=15)
     except KittyToolsError:
         pass
 
