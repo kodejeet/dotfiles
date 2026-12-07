@@ -1,0 +1,12 @@
+{
+  "captured_at": "2026-12-07T17:20:00+0100",
+  "kitty": "kitty 0.45.0 created by Kovid Goyal",
+  "config_load_seconds": 0.019,
+  "remote_ls_seconds": 0.06,
+  "startup_seconds": 0.85,
+  "process": {
+    "rss_mib": 201.5,
+    "threads": 8
+  },
+  "idle_cpu_percent": 4.2
+}
