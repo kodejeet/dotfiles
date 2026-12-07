@@ -1,0 +1,11 @@
+{
+  "name": "session-persistence",
+  "command": "session",
+  "summary": "Save/restore kitty layouts and reattach tmux processes",
+  "status": "implemented",
+  "implementation": "native+tmux",
+  "branch": "feat/kitty-session-persistence",
+  "requires": ["kitten", "tmux"],
+  "commands": ["save", "restore", "list", "show", "delete", "status", "tmux-save", "tmux-restore"],
+  "limitations": "Native sessions restore windows, tabs, layouts and cwd, not arbitrary processes. Only tmux processes can be reattached; this is stated explicitly."
+}
