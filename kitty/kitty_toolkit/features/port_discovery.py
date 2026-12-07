@@ -106,7 +106,14 @@ def _save_forward(host: str, item: dict) -> bool:
 
 def _remove_forward(host: str, port: int) -> bool:
     if _ssh_state is not None:
-        return _ssh_state.remove_forward(host, f"127.0.0.1:{port}:localhost:{port}")
+        # Remove by local port: the remote target port may differ.
+        state = _ssh_state.load_state()
+        entry = state.setdefault("hosts", {}).setdefault(host, {})
+        before = len(entry.get("forwards", []))
+        entry["forwards"] = [x for x in entry.get("forwards", []) if int(x.get("port", -1)) != port]
+        if len(entry["forwards"]) != before:
+            _ssh_state.save_state(state)
+        return len(entry["forwards"]) != before
     state = _fallback_state()
     entry = state.setdefault("hosts", {}).setdefault(host, {})
     before = len(entry.get("forwards", []))
