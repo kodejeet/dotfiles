@@ -14,6 +14,8 @@ control_path = "~/.ssh/kitty-tools/%C"
 control_persist = "10m"
 server_alive_interval = 30
 server_alive_count_max = 3
+# Fail fast instead of waiting for the OS TCP timeout.
+connect_timeout = 10
 # Reconnect attempts for `kitty-tools ssh connect --reconnect`.
 reconnect_attempts = 2
 # Only used when `kitty-tools ssh agent ensure` has to start an agent.

@@ -26,6 +26,7 @@ DEFAULTS: dict[str, Any] = {
         "control_persist": "10m",
         "server_alive_interval": 30,
         "server_alive_count_max": 3,
+        "connect_timeout": 10,
         "reconnect_attempts": 2,
         "agent_socket": "~/.ssh/kitty-tools/agent.sock",
     },

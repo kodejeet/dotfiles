@@ -200,6 +200,7 @@ def ssh_options(config: Config, *, batch: bool = True) -> list[str]:
         "-o", "ControlMaster=auto",
         "-o", f"ControlPath={cp}",
         "-o", f"ControlPersist={config.get('ssh.control_persist', '10m')}",
+        "-o", f"ConnectTimeout={int(config.get('ssh.connect_timeout', 10))}",
         "-o", f"ServerAliveInterval={int(config.get('ssh.server_alive_interval', 30))}",
         "-o", f"ServerAliveCountMax={int(config.get('ssh.server_alive_count_max', 3))}",
     ]
