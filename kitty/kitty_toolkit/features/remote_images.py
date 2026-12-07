@@ -19,7 +19,7 @@ from pathlib import Path
 from ..config import Config, runtime_dir
 from ..util import (
     KittyToolsError,
-    run,
+    run as run_cmd,
     ssh_argv,
     validate_host,
     validate_remote_path,
@@ -167,7 +167,7 @@ def cmd_clipboard(args: argparse.Namespace, config: Config) -> int:
     work = Path(tempfile.mkdtemp(prefix="image-clip-", dir=runtime_dir()))
     local = work / "clipboard.png"
     try:
-        proc = run(["kitten", "clipboard", "-g", str(local)], timeout=30)
+        proc = run_cmd(["kitten", "clipboard", "-g", str(local)], timeout=30)
         if proc.returncode != 0 or not local.exists() or local.stat().st_size == 0:
             raise KittyToolsError("clipboard does not contain an image")
         return _display(local, args, remote=False)
