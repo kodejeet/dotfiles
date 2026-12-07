@@ -221,7 +221,10 @@ def cmd_list(args: argparse.Namespace, config: Config) -> int:
 def cmd_close(args: argparse.Namespace, config: Config) -> int:
     host = validate_host(args.host)
     port = int(args.port)
-    item = forward_record(port, port)
+    # Use the saved target port so `--local-port` forwards cancel correctly.
+    item = next((f for f in _saved_forwards(host) if int(f.get("port", -1)) == port), None)
+    if item is None:
+        item = forward_record(port, port)
     try:
         ssh_forward(host, item, config, cancel=True)
     except KittyToolsError as exc:

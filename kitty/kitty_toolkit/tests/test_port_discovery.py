@@ -1,3 +1,4 @@
+import argparse
 import os
 import tempfile
 import unittest
@@ -76,6 +77,21 @@ class StateTests(unittest.TestCase):
         self.assertFalse(port_discovery._save_forward("server", item))
         self.assertEqual(len(port_discovery._saved_forwards("server")), 1)
         self.assertTrue(port_discovery._remove_forward("server", 8080))
+        self.assertEqual(port_discovery._saved_forwards("server"), [])
+
+    def test_close_cancels_the_saved_target(self):
+        item = port_discovery.forward_record(8081, 80)
+        port_discovery._save_forward("server", item)
+        captured = []
+        with mock.patch.object(
+            port_discovery, "ssh_forward",
+            side_effect=lambda host, record, config, **kw: captured.append(record),
+        ), mock.patch.object(port_discovery, "run_cmd"):
+            self.assertEqual(
+                port_discovery.cmd_close(argparse.Namespace(host="server", port=8081), cfg()),
+                0,
+            )
+        self.assertEqual(captured[0]["target_port"], 80)
         self.assertEqual(port_discovery._saved_forwards("server"), [])
 
 
