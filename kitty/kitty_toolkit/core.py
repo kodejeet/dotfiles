@@ -168,21 +168,25 @@ def _socket_check(checks: list[dict[str, str]]) -> None:
     except OSError as exc:
         _check(checks, "remote-control socket", "warn", str(exc))
         return
-    if mode & 0o077:
-        _check(checks, "remote-control socket", "warn",
-               f"{raw} mode {mode:o} is accessible to group/other; "
-               "launch kitty with umask 077 or keep XDG_RUNTIME_DIR private")
-    else:
-        _check(checks, "remote-control socket", "ok", f"{raw} mode {mode:o}")
     parent = path.parent
     try:
         pmode = parent.stat().st_mode & 0o777
-        if pmode & 0o077:
-            _check(checks, "runtime directory", "warn", f"{parent} mode {pmode:o} allows group/other access")
-        else:
+        parent_private = not (pmode & 0o077)
+        if parent_private:
             _check(checks, "runtime directory", "ok", f"{parent} mode {pmode:o}")
+        else:
+            _check(checks, "runtime directory", "warn", f"{parent} mode {pmode:o} allows group/other access")
     except OSError:
-        pass
+        parent_private = False
+    if mode & 0o077 and not parent_private:
+        _check(checks, "remote-control socket", "warn",
+               f"{raw} mode {mode:o} is accessible to group/other; "
+               "launch kitty with umask 077 or keep XDG_RUNTIME_DIR private")
+    elif mode & 0o077:
+        _check(checks, "remote-control socket", "ok",
+               f"{raw} mode {mode:o}; parent directory is private (effective access is owner-only)")
+    else:
+        _check(checks, "remote-control socket", "ok", f"{raw} mode {mode:o}")
     try:
         kitty_ls(timeout=3)
         _check(checks, "remote control", "ok", "kitten @ ls succeeded")
