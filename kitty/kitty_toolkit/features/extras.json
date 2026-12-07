@@ -1,0 +1,11 @@
+{
+  "name": "extras",
+  "command": "extra",
+  "summary": "Clipboard, themes, notifications and a confirmed broadcast wrapper",
+  "status": "implemented",
+  "implementation": "native kittens",
+  "branch": "feat/kitty-extras",
+  "requires": ["kitten"],
+  "commands": ["copy", "paste", "theme", "broadcast", "notify"],
+  "limitations": "Broadcast is confirmed and rejects backslashes/control characters, but it is still powerful: use `--match` to narrow the target. Theme switching edits the configured themes.conf."
+}
