@@ -36,7 +36,7 @@ backup() {
   local flat="${dst#/}"
   flat="${flat//\//_}"
   run mv "$dst" "$BACKUP/$flat"
-  [ "$DRY_RUN" -eq 0 ] && say "backed up $dst -> $BACKUP/$flat"
+  if [ "$DRY_RUN" -eq 0 ]; then say "backed up $dst -> $BACKUP/$flat"; fi
 }
 
 link() {
@@ -55,7 +55,7 @@ link() {
   fi
   run mkdir -p "$(dirname "$dst")"
   run ln -sfn "$src" "$dst"
-  [ "$DRY_RUN" -eq 0 ] && say "linked: $dst -> $src"
+  if [ "$DRY_RUN" -eq 0 ]; then say "linked: $dst -> $src"; fi
   linked=$((linked + 1))
 }
 
@@ -73,7 +73,7 @@ echo "==> ssh"
 link "$REPO/ssh/config" "$HOME/.ssh/config"
 if [ "$DRY_RUN" -eq 0 ]; then
   chmod 700 "$HOME/.ssh"
-  [ -f "$HOME/.ssh/config" ] && chmod 600 "$HOME/.ssh/config"
+  if [ -f "$HOME/.ssh/config" ]; then chmod 600 "$HOME/.ssh/config"; fi
 fi
 
 echo "==> kitty"
@@ -126,7 +126,7 @@ fi
 
 echo
 echo "==> done: $linked linked, $skipped already current"
-[ -d "$BACKUP" ] && echo "    backups: $BACKUP"
+if [ -d "$BACKUP" ]; then echo "    backups: $BACKUP"; fi
 echo
 echo "Next:"
 echo "  source ~/.bashrc          # load the new shell config"
