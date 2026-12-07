@@ -63,7 +63,7 @@ class TmuxTests(unittest.TestCase):
     def test_parse_sessions(self):
         output = "work\t/home/kode/work\t2\nscratch\t/home/kode\t1\nbad name\t/x\t1\n"
         with mock.patch.object(session_persistence, "which", return_value="/usr/bin/tmux"):
-            with mock.patch.object(session_persistence, "run") as run:
+            with mock.patch.object(session_persistence, "run_cmd") as run:
                 run.return_value = mock.Mock(returncode=0, stdout=output)
                 sessions = session_persistence.tmux_sessions()
         self.assertEqual([s["name"] for s in sessions], ["work", "scratch"])
