@@ -1,0 +1,11 @@
+{
+  "name": "agent-integration",
+  "command": "agent",
+  "summary": "Agent/command notifications, exit-status tracking and remote approvals",
+  "status": "implemented",
+  "implementation": "native notify+state",
+  "branch": "feat/kitty-agent-integration",
+  "requires": ["kitten"],
+  "commands": ["notify", "hook", "ask", "request", "approve", "deny", "pending", "decision", "wait", "status", "done", "shell-init"],
+  "limitations": "Shell integration is opt-in (`eval \"$(kitty-tools agent shell-init)\"`). Approval is a file queue; the toolkit never executes agent-suggested commands. No network listener is created."
+}
