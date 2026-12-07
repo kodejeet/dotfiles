@@ -1,0 +1,11 @@
+{
+  "name": "ssh-persistence",
+  "command": "ssh",
+  "summary": "Persistent SSH control masters, agent socket reuse and forward restoration",
+  "status": "implemented",
+  "implementation": "native ssh+state",
+  "branch": "feat/kitty-ssh-persistence",
+  "requires": ["ssh", "ssh-agent", "ssh-add"],
+  "commands": ["connect", "agent", "forwards", "status"],
+  "limitations": "Reconnects recreate the connection only; remote processes are not preserved. Agent persistence is a stable socket path, not a daemon started at boot unless you configure one."
+}
