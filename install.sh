@@ -32,7 +32,7 @@ run()  { if [ "$DRY_RUN" -eq 1 ]; then printf '  would: %s\n' "$*"; else "$@"; f
 
 backup() {
   local dst="$1"
-  mkdir -p "$BACKUP"
+  if [ "$DRY_RUN" -eq 0 ]; then mkdir -p "$BACKUP"; fi
   local flat="${dst#/}"
   flat="${flat//\//_}"
   run mv "$dst" "$BACKUP/$flat"
@@ -125,7 +125,11 @@ if [ "$WITH_KEYD" -eq 1 ]; then
 fi
 
 echo
-echo "==> done: $linked linked, $skipped already current"
+if [ "$DRY_RUN" -eq 1 ]; then
+  echo "==> done: would link $linked, $skipped already current"
+else
+  echo "==> done: $linked linked, $skipped already current"
+fi
 if [ -d "$BACKUP" ]; then echo "    backups: $BACKUP"; fi
 echo
 echo "Next:"
