@@ -1,0 +1,11 @@
+{
+  "name": "remote-images",
+  "command": "image",
+  "summary": "Display local, remote and clipboard images through kitty's graphics protocol",
+  "status": "implemented",
+  "implementation": "native icat",
+  "branch": "feat/kitty-remote-images",
+  "requires": ["kitten", "ssh"],
+  "commands": ["show", "url", "clipboard", "clear"],
+  "limitations": "Remote display streams bytes over SSH (transfer-mode=stream). Inside tmux, allow-passthrough must be enabled (it is in the tracked tmux.conf). HTTPS downloads are size-limited."
+}
