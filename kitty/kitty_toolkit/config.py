@@ -18,7 +18,7 @@ DEFAULTS: dict[str, Any] = {
     "general": {
         "enabled": True,
         "confirm_remote": True,
-        "log_level": "warn",
+        "log_level": "info",
     },
     "features": {},
     "ssh": {

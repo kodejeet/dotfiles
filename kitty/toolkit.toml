@@ -6,7 +6,7 @@
 enabled = true
 # Ask before destructive/remote actions when a command supports a prompt.
 confirm_remote = true
-log_level = "warn"
+log_level = "info"
 
 [ssh]
 # One persistent control master per host keeps reconnects and port forwards fast.
