@@ -50,7 +50,7 @@ class ForwardTests(unittest.TestCase):
 
     def test_ssh_forward_argv(self):
         captured = []
-        with mock.patch.object(port_discovery, "run", side_effect=lambda argv, **kw: captured.append(argv) or mock.Mock(returncode=0)):
+        with mock.patch.object(port_discovery, "run_cmd", side_effect=lambda argv, **kw: captured.append(argv) or mock.Mock(returncode=0)):
             port_discovery.ssh_forward("server", port_discovery.forward_record(8080, 80), cfg())
         argv = captured[0]
         self.assertEqual(argv[0], "ssh")
