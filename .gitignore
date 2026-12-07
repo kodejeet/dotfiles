@@ -5,4 +5,7 @@ debug
 .repro
 foo.*
 *.log
+__pycache__/
+*.pyc
+.pytest_cache/
 data

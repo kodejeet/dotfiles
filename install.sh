@@ -81,6 +81,11 @@ link "$REPO/kitty/kitty.conf"         "$HOME/.config/kitty/kitty.conf"
 link "$REPO/kitty/themes.conf"        "$HOME/.config/kitty/themes.conf"
 link "$REPO/kitty/current-theme.conf" "$HOME/.config/kitty/current-theme.conf"
 link "$REPO/kitty/sessions"           "$HOME/.config/kitty/sessions"
+link "$REPO/kitty/toolkit.conf"       "$HOME/.config/kitty/toolkit.conf"
+link "$REPO/kitty/toolkit.toml"       "$HOME/.config/kitty/toolkit.toml"
+if [ -d "$REPO/kitty/toolkit.d" ]; then
+  link "$REPO/kitty/toolkit.d" "$HOME/.config/kitty/toolkit.d"
+fi
 
 echo "==> ghostty"
 link "$REPO/ghostty/config.ghostty" "$HOME/.config/ghostty/config.ghostty"
