@@ -18,7 +18,7 @@ from ..util import (
     confirm,
     info,
     read_json,
-    run,
+    run as run_cmd,
     ssh_options,
     ssh_run,
     state_path,
@@ -131,7 +131,7 @@ def ssh_forward(host: str, item: dict, config: Config, *, cancel: bool = False) 
         "-L", forward_arg(item),
         "--", host,
     ]
-    proc = run(argv, timeout=15)
+    proc = run_cmd(argv, timeout=15)
     if proc.returncode != 0:
         raise KittyToolsError(f"ssh forward failed: {(proc.stderr or '').strip()[:400]}")
 
