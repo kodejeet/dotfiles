@@ -33,7 +33,6 @@ from urllib.parse import urlsplit, urlunsplit
 from ..config import Config, runtime_dir
 from ..util import (
     KittyToolsError,
-    control_path,
     info,
     run as run_cmd,
     ssh_options,
@@ -297,10 +296,8 @@ def cmd_callback(args: argparse.Namespace, config: Config) -> int:
     if not port_valid(port):
         raise KittyToolsError("port must be between 1024 and 65535")
     sock = args.socket or remote_socket()
-    response = bridge_request(sock, {"action": "forward", "port": port, "token": read_token()})
-    if not response.get("ok"):
-        raise KittyToolsError(f"bridge refused forward: {response.get('error', 'unknown error')}")
     url = f"http://localhost:{port}/"
+    # `open` forwards loopback URLs itself, so do not forward twice.
     payload = {"action": "open", "url": url, "token": read_token()}
     response = bridge_request(sock, payload)
     if not response.get("ok"):
@@ -345,6 +342,18 @@ def _remove_remote_token(host: str, config: Config) -> None:
         run_cmd(["ssh", *ssh_options(config), "--", host, script], timeout=15)
     except KittyToolsError:
         pass
+
+
+def connect_argv(host: str, sock_path: Path, config: Config, ssh_args: list[str]) -> list[str]:
+    """Build the SSH argv that shares the control master and forwards the socket."""
+    ssh_cmd = ["kitten", "ssh"] if which("kitten") else ["ssh"]
+    return [
+        *ssh_cmd,
+        *ssh_options(config, batch=False),
+        "-R", f"{DEFAULT_REMOTE_SOCKET}:{sock_path}",
+        "-o", "StreamLocalBindUnlink=yes",
+        "--", host, *ssh_args,
+    ]
 
 
 def cmd_connect(args: argparse.Namespace, config: Config) -> int:
@@ -393,14 +402,7 @@ def cmd_connect(args: argparse.Namespace, config: Config) -> int:
         else:
             raise KittyToolsError("browser bridge did not create its socket in time")
 
-        ssh_cmd = ["kitten", "ssh"] if which("kitten") else ["ssh"]
-        argv = [
-            *ssh_cmd,
-            "-R", f"{DEFAULT_REMOTE_SOCKET}:{sock_path}",
-            "-o", "StreamLocalBindUnlink=yes",
-            "-o", f"ControlPath={control_path(config)}",
-            "--", host, *args.ssh_args,
-        ]
+        argv = connect_argv(host, sock_path, config, args.ssh_args)
         info(f"browser bridge ready; opening URLs from {host} locally")
         return subprocess.run(argv).returncode
     finally:

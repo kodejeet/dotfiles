@@ -76,5 +76,33 @@ class FrameTests(unittest.TestCase):
             remote_browser.decode_request(b"not json")
 
 
+class ConnectTests(unittest.TestCase):
+    def test_connect_shares_control_master(self):
+        with mock.patch.object(remote_browser, "which", return_value="/usr/bin/kitten"):
+            argv = remote_browser.connect_argv("server", "/tmp/b.sock", cfg(), ["-p", "2222"])
+        joined = " ".join(argv)
+        self.assertEqual(argv[:2], ["kitten", "ssh"])
+        self.assertIn("ControlMaster=auto", argv)
+        self.assertIn("ControlPath=", joined)
+        self.assertIn("ControlPersist=", joined)
+        self.assertIn("-R", argv)
+        self.assertIn("/tmp/kitty-tools-browser.sock:/tmp/b.sock", argv)
+        self.assertEqual(argv[-2:], ["-p", "2222"])
+
+    def test_callback_opens_once(self):
+        calls = []
+
+        def fake_request(_sock, payload, timeout=5):
+            calls.append(payload)
+            return {"ok": True, "opened": payload["url"], "forwarded": 8080}
+
+        with mock.patch.object(remote_browser, "read_token", return_value="secret"):
+            with mock.patch.object(remote_browser, "bridge_request", side_effect=fake_request):
+                args = mock.Mock(port=8080, socket=None)
+                self.assertEqual(remote_browser.cmd_callback(args, cfg()), 0)
+        self.assertEqual([c["action"] for c in calls], ["open"])
+        self.assertEqual(calls[0]["url"], "http://localhost:8080/")
+
+
 if __name__ == "__main__":
     unittest.main()
