@@ -1,0 +1,57 @@
+# kitty-tools configuration — every key is optional.
+# Reload after editing: kitty-tools doctor
+# Docs: docs/kitty-toolkit.md
+
+[general]
+enabled = true
+# Ask before destructive/remote actions when a command supports a prompt.
+confirm_remote = true
+log_level = "warn"
+
+[ssh]
+# One persistent control master per host keeps reconnects and port forwards fast.
+control_path = "~/.ssh/kitty-tools/%C"
+control_persist = "10m"
+server_alive_interval = 30
+server_alive_count_max = 3
+# Reconnect attempts for `kitty-tools ssh connect --reconnect`.
+reconnect_attempts = 2
+# Only used when `kitty-tools ssh agent ensure` has to start an agent.
+agent_socket = "~/.ssh/kitty-tools/agent.sock"
+
+[browser]
+allowed_schemes = ["http", "https"]
+# Optional override for the authenticated local browser bridge socket.
+socket = ""
+# Optional opener; empty means xdg-open / webbrowser.
+open_command = ""
+
+[ports]
+# Remote command is executed without a shell; keep it a simple argv.
+remote_command = "ss -ltnH"
+local_bind = "127.0.0.1"
+range = [1024, 65535]
+
+[images]
+max_bytes = 52428800
+transfer_mode = "stream"
+
+[sessions]
+directory = "~/.config/kitty/sessions"
+tmux = true
+max_files = 50
+
+[agent]
+# Notify only for commands that took at least this long, or failed.
+notify_min_seconds = 10
+notify_on_failure = true
+state_file = ""
+max_events = 500
+
+[extras]
+history_file = "~/.bash_history"
+broadcast_match = ""
+
+[features]
+# Disable a feature without removing it, for example:
+# "remote-browser" = false

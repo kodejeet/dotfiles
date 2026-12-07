@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# kitty-tools — unified entry point for the kitty toolkit.
+# Resolves its own symlink so the Python package can stay in the dotfiles repo.
+set -euo pipefail
+
+self="$(readlink -f "${BASH_SOURCE[0]}")"
+repo="$(cd "$(dirname "$self")/.." && pwd)"
+
+if ! python3 -c 'import tomllib' >/dev/null 2>&1; then
+    echo "kitty-tools: Python 3.11+ is required (tomllib not found)" >&2
+    exit 1
+fi
+
+export KITTY_TOOLS_ROOT="$repo"
+export PYTHONPATH="$repo/kitty${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m kitty_toolkit.cli "$@"
