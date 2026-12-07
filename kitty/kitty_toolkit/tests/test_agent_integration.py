@@ -1,4 +1,5 @@
 import argparse
+import contextlib
 import io
 import json
 import os
@@ -83,7 +84,8 @@ class RequestTests(unittest.TestCase):
     def test_lifecycle(self):
         args = argparse.Namespace(id="abcd1234", title="Allow?", body=["network"], wait=False, timeout=1)
         with mock.patch.object(agent, "notify") as notify:
-            self.assertEqual(agent.cmd_request(args, cfg()), 0)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(agent.cmd_request(args, cfg()), 0)
         notify.assert_called_once()
         self.assertEqual(len(agent.pending_requests()), 1)
         decide = argparse.Namespace(id="abcd1234", decision="approve")
