@@ -90,7 +90,7 @@ def _feature_stub(sub: argparse._SubParsersAction, spec: dict[str, Any], *, real
         help=spec.get("summary", ""),
         description=spec.get("summary", ""),
         aliases=aliases,
-        add_help=not real,
+        add_help=real,
     )
     if real:
         module = importlib.import_module(spec["module"])
