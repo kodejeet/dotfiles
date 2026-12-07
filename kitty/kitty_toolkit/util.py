@@ -35,8 +35,8 @@ _LEVELS = {"debug": 10, "info": 20, "warn": 30, "error": 40}
 
 
 def log_level(config: Config | None = None) -> int:
-    name = config.get("general.log_level", "warn") if config else os.environ.get("KITTY_TOOLS_LOG", "warn")
-    return _LEVELS.get(str(name).lower(), 30)
+    name = config.get("general.log_level", "info") if config else os.environ.get("KITTY_TOOLS_LOG", "info")
+    return _LEVELS.get(str(name).lower(), 20)
 
 
 def _emit(level: str, message: str, config: Config | None = None) -> None:
