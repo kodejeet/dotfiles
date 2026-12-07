@@ -69,8 +69,8 @@ list. Core commands:
 
 Feature commands are added by their branches (`remote`, `browser`, `ssh`,
 `ports`, `image`, `session`, `agent`, `extras`). `kitty-tools features` is the
-source of truth for what is merged. The integration branch contains all eight
-features; see the status matrix below.
+source of truth for what is available. The umbrella branch
+`feat/kitty-toolkit` contains all eight features; see the status matrix below.
 
 ## Feature status
 
@@ -218,10 +218,13 @@ run `kitten themes` once interactively.
 
 ## Branches and worktrees
 
-The stable commit is tagged `stable-pre-toolkit`. Development uses one worktree
-per branch under `~/gh-projs/dotfiles-worktrees/`:
+The last pre-toolkit `master` commit is tagged `stable-pre-toolkit`.
+`feat/kitty-toolkit` is the umbrella branch and contains the complete, tested
+toolkit; it is the stable base for future additions and is **not** merged into
+`master`. Its tip is tagged `kitty-toolkit-stable`.
 
-- `feat/kitty-toolkit` — CLI, config, diagnostics, install/rollback (base)
+Feature branches are retained for their individual history:
+
 - `feat/kitty-remote-files`
 - `feat/kitty-remote-browser`
 - `feat/kitty-ssh-persistence`
@@ -230,12 +233,15 @@ per branch under `~/gh-projs/dotfiles-worktrees/`:
 - `feat/kitty-session-persistence`
 - `feat/kitty-agent-integration`
 - `feat/kitty-extras`
-- `integration/kitty-toolkit` — only individually tested features
 
-Feature branches are stacked on `feat/kitty-toolkit` because they share the
-safe helpers; each adds disjoint files (`features/<name>.py`,
-`features/<name>.json`, `toolkit.d/<name>.conf`) so they merge and revert
-independently.
+`integration/kitty-toolkit` is the historical record of the tested merges and
+now points at the same tree as `feat/kitty-toolkit` (plus this note).
+
+To add a feature, branch from `feat/kitty-toolkit` and add three disjoint files:
+`kitty/kitty_toolkit/features/<name>.py`, `features/<name>.json` and
+`kitty/toolkit.d/<n>-<name>.conf`. The CLI discovers the JSON sidecar lazily, so
+no existing module needs editing. Merging or reverting that commit adds or
+removes the feature without touching the others.
 
 ## Install and rollback
 
