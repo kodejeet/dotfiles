@@ -1,0 +1,11 @@
+{
+  "name": "port-discovery",
+  "command": "ports",
+  "summary": "Discover remote listening ports and forward selected ports over SSH",
+  "status": "implemented",
+  "implementation": "custom+fzf",
+  "branch": "feat/kitty-port-discovery",
+  "requires": ["ssh", "fzf"],
+  "commands": ["scan", "forward", "list", "close"],
+  "limitations": "Requires an existing SSH control master (use `kitty-tools ssh connect`). Process names are only available where the remote user may see them. Loopback binds only."
+}
