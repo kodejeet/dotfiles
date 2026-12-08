@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Copy the entire scrollback of the active kitty window to the clipboard.
+# Bound to ctrl+shift+alt+y.
+set -euo pipefail
+
+tmp="$(mktemp "${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/kitty-copy-all.XXXXXX")"
+trap 'rm -f "$tmp"' EXIT
+
+kitten @ get-text --extent all >"$tmp" 2>/dev/null || exit 0
+[[ -s "$tmp" ]] || exit 0
+
+wl-copy --type text/plain <"$tmp"

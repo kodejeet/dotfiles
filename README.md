@@ -71,6 +71,7 @@ ln -sf "$PWD/ghostty/config.ghostty"    ~/.config/ghostty/config.ghostty
 ln -sf "$PWD/starship/starship.toml"    ~/.config/starship.toml
 ln -sf "$PWD/bin/kitty-themes"          ~/.local/bin/kitty-themes
 ln -sf "$PWD/bin/kitty-opacity"         ~/.local/bin/kitty-opacity
+ln -sf "$PWD/bin/kitty-copy-all"        ~/.local/bin/kitty-copy-all
 ln -sf "$PWD/bin/kitty-copy-output"     ~/.local/bin/kitty-copy-output
 ```
 
@@ -91,6 +92,7 @@ read at startup.
 | `ctrl+shift+alt+o` | Swap with another pane |
 | `ctrl+shift+alt+l` / `p` | Next / previous layout |
 | `ctrl+shift+alt+r` | Reset pane sizes |
+| `ctrl+shift+alt+y` | Copy the entire terminal scrollback to the clipboard |
 | `ctrl+shift+alt+c` | Open the last command output in Neovim for copying |
 | `ctrl+shift+alt+s` | Pick and load a session |
 | `ctrl+shift+alt+n` | Save the current layout as a session |
