@@ -65,6 +65,7 @@ echo
 
 echo "==> shells and editors"
 link "$REPO/shell/bashrc"    "$HOME/.bashrc"
+link "$REPO/shell/inputrc"   "$HOME/.inputrc"
 link "$REPO/git/gitconfig"   "$HOME/.gitconfig"
 link "$REPO/git/gitignore_global" "$HOME/.gitignore_global"
 link "$REPO/tmux/tmux.conf"  "$HOME/.tmux.conf"

@@ -1,0 +1,22 @@
+# ~/.inputrc — Emacs-style line editing for bash (tracked in dotfiles)
+#
+# C-x C-e  edit the current command line in $EDITOR, then run the result
+# C-x C-m  switch this shell back to Emacs keys
+# C-x C-v  switch this shell to vi keys
+# Up/Down  search history by the text already typed
+# C-r      reverse history search
+# M-.      insert the last argument of the previous command
+# C-w      delete the word before the cursor
+
+set editing-mode emacs
+set bell-style none
+set completion-ignore-case on
+set show-all-if-ambiguous on
+set enable-bracketed-paste on
+
+# Prefix search through history instead of replacing the whole line.
+"\e[A": history-search-backward
+"\e[B": history-search-forward
+
+# Edit the current line in $VISUAL/$EDITOR and execute it on exit.
+"\C-x\C-e": edit-and-execute-command

@@ -33,6 +33,22 @@ export VISUAL="$EDITOR"
 export SUDO_EDITOR="$EDITOR"
 
 # ---------------------------------------------------------------------------
+# Readline: Emacs keys
+# ---------------------------------------------------------------------------
+# Bash already defaults to Emacs mode; keep it explicit so a stray
+# `set -o vi` never sticks.  C-x C-e (see ~/.inputrc) opens the current
+# command line in Emacs; C-x C-m / C-x C-v switch modes on the fly.
+set -o emacs
+emacs-keys() { set -o emacs; printf 'readline: emacs\n'; }
+vi-keys()    { set -o vi;    printf 'readline: vi\n'; }
+bind -x '"\C-x\C-m": emacs-keys' 2>/dev/null
+bind -x '"\C-x\C-v": vi-keys' 2>/dev/null
+# bind -x only applies to the active keymap, so add the same chords to
+# vi insert mode; otherwise C-x C-m cannot get you back out of vi mode.
+bind -m vi-insert -x '"\C-x\C-m": emacs-keys' 2>/dev/null
+bind -m vi-insert -x '"\C-x\C-v": vi-keys' 2>/dev/null
+
+# ---------------------------------------------------------------------------
 # Paths (guard optional toolchains so a new machine still gets a shell)
 # ---------------------------------------------------------------------------
 path_add() { case ":$PATH:" in *":$1:"*) ;; *) PATH="$1:$PATH" ;; esac; }
