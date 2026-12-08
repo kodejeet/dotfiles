@@ -27,12 +27,16 @@ guarded toolchain init (nvm, cargo, rbenv, bun, pixi), and short aliases.
 | Shortcut | Action |
 | --- | --- |
 | `C-x C-e` | Edit the current command line in Emacs, run it on exit |
-| `C-x C-m` | Switch back to Emacs keys |
-| `C-x C-v` | Switch to vi keys |
+| `C-x C-m` / `C-x C-v` | Switch back to Emacs keys / to vi keys |
 | `Up` / `Down` | Search history using the text already typed |
+| `M-f` / `M-b` | Forward / backward one word |
+| `M-t` | Swap the two words around the cursor |
+| `C-f` / `C-b` | Forward / backward one character |
+| `C-t` | Swap the two characters around the cursor |
+| `C-w` | Delete the word before the cursor |
+| `C-u` | Delete everything left of the cursor |
 | `C-r` | Reverse history search |
 | `M-.` | Insert the last argument of the previous command |
-| `C-w` | Delete the word before the cursor |
 
 `C-x C-e` uses `$VISUAL`/`$EDITOR`. Start the Emacs daemon once with
 `systemctl --user enable --now emacs.service` so it opens instantly.

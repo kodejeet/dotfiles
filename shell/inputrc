@@ -4,9 +4,15 @@
 # C-x C-m  switch this shell back to Emacs keys
 # C-x C-v  switch this shell to vi keys
 # Up/Down  search history by the text already typed
-# C-r      reverse history search
-# M-.      insert the last argument of the previous command
-# C-w      delete the word before the cursor
+#
+# Editing
+# M-f / M-b  forward / backward one word
+# M-t        swap the two words around the cursor
+# C-f / C-b  forward / backward one character
+# C-t        swap the two characters around the cursor
+# C-w        delete the word before the cursor
+# C-u        delete everything left of the cursor
+# C-r        reverse history search
 
 set editing-mode emacs
 set bell-style none
@@ -20,3 +26,14 @@ set enable-bracketed-paste on
 
 # Edit the current line in $VISUAL/$EDITOR and execute it on exit.
 "\C-x\C-e": edit-and-execute-command
+
+# Pin the standard Emacs bindings so later keymaps cannot take them away.
+"\ef": forward-word
+"\eb": backward-word
+"\et": transpose-words
+"\C-f": forward-char
+"\C-b": backward-char
+"\C-t": transpose-chars
+"\C-w": unix-word-rubout
+"\C-u": unix-line-discard
+"\C-r": reverse-search-history
