@@ -1,0 +1,19 @@
+// ~/.config/zellij/config.kdl — tracked in dotfiles, symlinked by install.sh
+// Only non-default settings live here; zellij fills in the rest.
+
+// Match the kitty/ghostty Tokyo Night theme.
+theme "tokyo-night"
+
+default_shell "bash"
+
+// Copy mode and mouse selections go to the Wayland clipboard.
+copy_command "wl-copy"
+copy_clipboard "system"
+
+// Ctrl-s e opens the pane scrollback in Neovim.
+scrollback_editor "nvim"
+
+// Skip the first-run screens.
+show_startup_tips false
+show_release_notes false
+show_setup_screen false

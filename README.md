@@ -75,10 +75,19 @@ installer sets `~/.ssh` to `700` and the config to `600`.
 resizing (`H/J/K/L`), vi copy-mode, and a Tokyo Night status bar. Reload with
 `prefix + r`.
 
+## Zellij
+
+`zellij/config.kdl` → `~/.config/zellij/config.kdl`: Tokyo Night theme, bash as
+the default shell, wayland clipboard via `wl-copy`, Neovim as the scrollback
+editor, and the startup/release-note screens disabled. Everything else is
+zellij's default (`Ctrl-p` panes, `Ctrl-t` tabs, `Ctrl-n` resize, `Ctrl-s`
+scroll, `Ctrl-o` sessions). Those mode keys are captured by zellij, so bash's
+`C-t` transpose only works outside a zellij session.
+
 ## Kitty, Ghostty, Starship and helper scripts
 
 This repo also tracks my kitty, ghostty, emacs, neovim, vim, shell, git, ssh,
-tmux and starship configuration plus a few small helpers. `./install.sh` links
+tmux, zellij and starship configuration plus a few small helpers. `./install.sh` links
 them all (see above); the manual equivalent is:
 
 ```sh

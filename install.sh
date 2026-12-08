@@ -70,6 +70,9 @@ link "$REPO/git/gitconfig"   "$HOME/.gitconfig"
 link "$REPO/git/gitignore_global" "$HOME/.gitignore_global"
 link "$REPO/tmux/tmux.conf"  "$HOME/.tmux.conf"
 
+echo "==> zellij"
+link "$REPO/zellij/config.kdl" "$HOME/.config/zellij/config.kdl"
+
 echo "==> ssh"
 link "$REPO/ssh/config" "$HOME/.ssh/config"
 if [ "$DRY_RUN" -eq 0 ]; then
