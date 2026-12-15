@@ -116,6 +116,7 @@ read at startup.
 | `ctrl+shift+alt+b` | Toggle background opacity (1.0 ↔ 0.9) |
 | `ctrl+shift+alt+,` / `.` | Decrease / increase opacity by 0.05 |
 | `ctrl+shift+alt+1` | Reset to fully opaque |
+| `alt+1` through `alt+9` / `alt+0` | Jump to tabs 1–9 / tab 10 |
 | `alt+shift+arrows` | Resize the active pane |
 | `ctrl+shift+alt+arrows` | Move the active pane |
 | `ctrl+shift+alt+o` | Swap with another pane |
